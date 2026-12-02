@@ -11,6 +11,9 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="서예놀이">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta property="og:type" content="website">
 <meta property="og:title" content="먹물 서예놀이">
 <meta property="og:description" content="화면에 붓으로 쓰는 디지털 서예 놀이">
@@ -62,6 +65,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #hint b{display:block;font:400 30px/1.2 'Song Myung',serif;color:#3a3127;margin-bottom:8px}
 #toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bar);padding:8px 14px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:6;white-space:nowrap}
 #toast.on{opacity:1}
+#upd{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:none;align-items:center;gap:10px;background:var(--ink);color:var(--bar);padding:6px 6px 6px 16px;border-radius:999px;z-index:7;font-size:14px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#upd.on{display:flex}
+#upd button{background:var(--seal);color:#fff;min-height:34px;border-radius:999px}
+#installBtn{display:none}
+.can-install #installBtn{display:inline-block}
+@media(max-width:700px){#upd{bottom:calc(76px + env(safe-area-inset-bottom))}}
 #ov{position:fixed;inset:0;background:rgba(20,16,12,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
 #ov.on{display:flex}
 #ov .box{background:var(--bar);border-radius:12px;padding:14px;max-width:min(920px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px}
@@ -106,7 +115,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
       <button id="sealBtn" class="seal" aria-pressed="false">낙관</button>
       <input id="sealTxt" class="txt" maxlength="4" value="書" aria-label="낙관 글자"></div>
     <div class="grp">
-      <button id="undo">되돌리기</button><button id="clear">새 종이</button><button id="save">저장</button></div>
+      <button id="undo">되돌리기</button><button id="clear">새 종이</button><button id="save">저장</button><button id="installBtn">앱 설치</button></div>
   </div>
 </header>
 <div id="wrap">
@@ -116,6 +125,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   </div>
 </div>
 <div id="toast"></div>
+<div id="upd" role="status"><span>새 버전이 있어요</span><button id="updBtn">새로고침</button></div>
 <div id="ov" role="dialog" aria-label="저장할 이미지">
   <div class="box">
     <img id="ovImg" alt="완성한 서예 작품">
@@ -398,6 +408,31 @@ addEventListener('keydown',e=>{
 });
 if(touch)$('hint').innerHTML='<b>붓을 대보세요</b>천천히 쓸면 굵게, 빠르게 쓸면 가늘게 갈라져요.<br>손가락을 멈추고 있으면 먹이 번져요.';
 fit();
+
+// ── PWA: 서비스 워커 등록, 설치 버튼, 업데이트 알림 ──
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!standalone)document.body.classList.add('can-install')});
+addEventListener('appinstalled',()=>{deferred=null;document.body.classList.remove('can-install');toast('설치됐어요! 홈 화면에서 열 수 있어요')});
+if(ios&&!standalone)document.body.classList.add('can-install');
+$('installBtn').onclick=async()=>{
+  if(deferred){deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;document.body.classList.remove('can-install');return}
+  if(ios)toast('사파리 아래 공유 버튼 → "홈 화면에 추가"를 눌러주세요');
+};
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  let reloading=false;const hadCtrl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading||!hadCtrl)return;reloading=true;location.reload()});
+  navigator.serviceWorker.register('./sw.js').then(reg=>{
+    const show=w=>{$('upd').classList.add('on');$('updBtn').onclick=()=>w.postMessage('SKIP_WAITING')};
+    if(reg.waiting&&navigator.serviceWorker.controller)show(reg.waiting);
+    reg.addEventListener('updatefound',()=>{
+      const w=reg.installing;if(!w)return;
+      w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)show(w)});
+    });
+    setInterval(()=>reg.update().catch(()=>{}),60*60*1000);
+  }).catch(()=>{});
+}
 }
 </script>
 </body>
