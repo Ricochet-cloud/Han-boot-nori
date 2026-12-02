@@ -1,0 +1,17 @@
+{
+  "name": "먹물 서예놀이",
+  "short_name": "서예놀이",
+  "description": "화면에 붓으로 쓰는 디지털 서예 놀이",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e6dcc6",
+  "theme_color": "#e6dcc6",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
