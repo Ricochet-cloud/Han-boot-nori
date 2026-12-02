@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>먹물 서예놀이</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 조용하고 단정한 문방 — 도구는 작게, 종이는 크게
+   IDEA: 서안 위에 펼친 화선지 한 장, 옆에 놓인 붓·벼루·낙관
+   PICTURE: 화면 대부분을 채우는 화선지 캔버스 자체
+   COLOUR and TYPE: 한지 미색 + 먹 + 인주 빨강 하나 / Song Myung 제목, Gowun Dodum 본문
+   LAYOUT: 위 한 줄 도구막대(좁으면 줄바꿈), 아래 화선지가 남은 높이 전부 */
+:root{color-scheme:light dark;--bg:light-dark(#e6dcc6,#191714);--ink:light-dark(#1f1b16,#ece3cf);--bar:light-dark(#f8f3e8,#26221d);--line:light-dark(#cfc2a6,#3b352d);--soft:light-dark(#6b604f,#a99d88);--seal:#b3262b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:15px/1.4 'Gowun Dodum',system-ui,sans-serif;overflow:hidden}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px max(2.5vw,12px)}
+h1{margin:0 auto 0 0;font:400 28px/1 'Song Myung',serif;letter-spacing:.02em;white-space:nowrap}
+h1 span{color:var(--seal)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.grp{display:flex;align-items:center;gap:6px;background:var(--bar);border:1px solid var(--line);border-radius:10px;padding:3px}
+button{font:inherit;color:inherit;background:transparent;border:0;border-radius:7px;min-height:38px;padding:0 12px;cursor:pointer;white-space:nowrap}
+button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bar)}
+button.seal[aria-pressed=true]{background:var(--seal);color:#fff}
+button:focus-visible,input:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
+.size{display:flex;align-items:center;gap:8px;padding:0 10px;color:var(--soft);font-size:14px}
+.size input{width:110px;accent-color:var(--ink)}
+.size output{width:2.2em;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+#sealTxt{font:16px 'Song Myung',serif;width:5.5em;min-height:34px;border:1px solid var(--line);border-radius:7px;background:transparent;color:inherit;padding:0 8px;display:none}
+.sealing #sealTxt{display:block}
+#wrap{flex:1;position:relative;margin:0 max(2.5vw,12px) max(2.5vw,12px);border-radius:3px;overflow:hidden;touch-action:none;cursor:crosshair;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 10px 30px -12px rgba(60,40,10,.45),0 2px 6px rgba(60,40,10,.18)}
+.sealing #wrap{cursor:copy}
+#wrap canvas{position:absolute;inset:0;width:100%;height:100%}
+#hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,420px);text-align:center;color:#7a6b55;font-size:16px;line-height:1.6;pointer-events:none;transition:opacity .6s}
+#hint b{display:block;font:400 30px/1.2 'Song Myung',serif;color:#3a3127;margin-bottom:8px}
+#ov{position:fixed;inset:0;background:rgba(20,16,12,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+#ov.on{display:flex}
+#ov .box{background:var(--bar);border-radius:12px;padding:14px;max-width:min(920px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px}
+#ov img{max-width:100%;max-height:70vh;object-fit:contain;border-radius:3px;background:#f3ecdb}
+#ov p{margin:0;color:var(--soft);font-size:14px}
+#ov .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#ov button{background:var(--ink);color:var(--bar)}
+@media(max-width:600px){h1{font-size:23px}.size input{width:80px}button{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){#hint{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>먹물 서예<span>놀이</span></h1>
+  <div class="tools">
+    <div class="grp size"><label for="sz">붓</label><input id="sz" type="range" min="6" max="70" value="24"><output id="szv">24</output></div>
+    <div class="grp" role="group" aria-label="먹 농도">
+      <button id="tDark" aria-pressed="true">진먹</button>
+      <button id="tLight" aria-pressed="false">연먹</button>
+    </div>
+    <div class="grp">
+      <button id="sealBtn" class="seal" aria-pressed="false">낙관</button>
+      <input id="sealTxt" maxlength="4" value="書" aria-label="낙관 글자">
+    </div>
+    <div class="grp">
+      <button id="undo">되돌리기</button>
+      <button id="clear">새 종이</button>
+      <button id="save">저장</button>
+    </div>
+  </div>
+</header>
+<div id="wrap">
+  <canvas id="pc"></canvas><canvas id="mc"></canvas><canvas id="sc"></canvas>
+  <div id="hint"><b>붓을 대보세요</b>천천히 누르면 굵게, 빠르게 쓸면 가늘게 갈라져요.<br>한 곳에 멈춰 있으면 먹이 번져요.</div>
+</div>
+<div id="ov" role="dialog" aria-label="저장할 이미지">
+  <div class="box">
+    <img id="ovImg" alt="완성한 서예 작품">
+    <div class="row"><p>이미지를 길게 누르거나 우클릭해서 저장하세요.</p><button id="ovClose">닫기</button></div>
+  </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const wrap=$('wrap'),pc=$('pc'),mc=$('mc'),sc=$('sc');
+const P=pc.getContext('2d'),M=mc.getContext('2d'),S=sc.getContext('2d');
+S.lineCap='round';S.lineJoin='round';
+const INK='#14110e',TONE={dark:.95,light:.4};
+let W=0,H=0,dpr=1,size=24,tone='dark',mode='brush',st=null,rect=null,hist=[],hold=null,drawn=false;
+
+function paper(){
+  P.fillStyle='#f3ecdb';P.fillRect(0,0,W,H);
+  const g=P.createRadialGradient(W/2,H/2,Math.min(W,H)*.2,W/2,H/2,Math.max(W,H)*.75);
+  g.addColorStop(0,'rgba(255,252,240,.55)');g.addColorStop(1,'rgba(150,118,70,.14)');
+  P.fillStyle=g;P.fillRect(0,0,W,H);
+  const n=Math.round(W*H/90);
+  for(let i=0;i<n;i++){P.fillStyle=Math.random()<.5?'rgba(120,95,55,.06)':'rgba(255,255,255,.35)';P.fillRect(Math.random()*W,Math.random()*H,1,1)}
+  P.lineCap='round';P.lineWidth=.6;
+  for(let i=0,m=W*H/1700;i<m;i++){
+    const x=Math.random()*W,y=Math.random()*H,a=Math.random()*6.283,l=4+Math.random()*16;
+    P.strokeStyle=`rgba(140,110,60,${.04+Math.random()*.07})`;
+    P.beginPath();P.moveTo(x,y);P.quadraticCurveTo(x+Math.cos(a+.6)*l/2,y+Math.sin(a+.6)*l/2,x+Math.cos(a)*l,y+Math.sin(a)*l);P.stroke();
+  }
+}
+function fit(){
+  const r=wrap.getBoundingClientRect(),nd=Math.min(2,devicePixelRatio||1),nw=Math.round(r.width),nh=Math.round(r.height);
+  if(!nw||!nh||(nw===W&&nh===H&&nd===dpr))return;
+  let keep=null;
+  if(W){keep=document.createElement('canvas');keep.width=mc.width;keep.height=mc.height;keep.getContext('2d').drawImage(mc,0,0)}
+  W=nw;H=nh;dpr=nd;
+  for(const c of [pc,mc,sc]){c.width=W*dpr;c.height=H*dpr}
+  for(const x of [P,M,S])x.setTransform(dpr,0,0,dpr,0,0);
+  S.lineCap='round';S.lineJoin='round';
+  paper();
+  if(keep){M.save();M.setTransform(1,0,0,1,0,0);M.drawImage(keep,0,0);M.restore()}
+  hist=[];
+}
+const ro=new ResizeObserver(fit);ro.observe(wrap);
+
+// 종이 결(그레인) — 먹 안쪽에 종이 질감이 비치게
+const grain=(()=>{const g=document.createElement('canvas');g.width=g.height=160;const x=g.getContext('2d'),d=x.createImageData(160,160);
+  for(let i=0;i<d.data.length;i+=4){const r=Math.random();d.data[i+3]=r<.55?0:r<.9?Math.random()*40:60+Math.random()*90}
+  x.putImageData(d,0,0);
+  x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=.5;
+  for(let i=0;i<40;i++){const a=Math.random()*6.283,px=Math.random()*160,py=Math.random()*160,l=6+Math.random()*18;x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(a)*l,py+Math.sin(a)*l);x.stroke()}
+  return g})();
+
+function blob(x,y,r,a){
+  const g=S.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,`rgba(20,17,14,${a})`);g.addColorStop(.55,`rgba(20,17,14,${a*.7})`);g.addColorStop(1,'rgba(20,17,14,0)');
+  S.fillStyle=g;S.beginPath();S.arc(x,y,r,0,6.283);S.fill();
+}
+// 번짐: 둥근 원 대신 불규칙하게 여러 점이 퍼짐
+function bleed(x,y,r,a){
+  for(let i=0;i<5;i++){const t=Math.random()*6.283,q=Math.random()*r*.45;blob(x+Math.cos(t)*q,y+Math.sin(t)*q,r*(.5+Math.random()*.5),a)}
+}
+function makeBristles(){
+  const n=Math.round(Math.max(14,Math.min(64,size*1.3))),br=[];
+  for(let i=0;i<n;i++){
+    const u=(i/(n-1))*2-1+(Math.random()-.5)*.08;           // 붓 폭 방향 위치 -1..1
+    br.push({u,k:.6+Math.random()*.8,                       // 굵기 편차
+      l:1-Math.abs(u)*.35-Math.random()*.15,                 // 가장자리 털은 먹을 덜 머금음
+      th:.08+Math.random()*.42,n:Math.random()*.2,px:null,py:null,on:true});
+  }
+  return br;
+}
+// 붓 한 걸음: 중심(bx,by)에서 진행방향에 수직으로 붓털을 펼쳐 각자 선을 그음
+function step(nx,ny,w,dry){
+  const dx=nx-st.bx,dy=ny-st.by,d=Math.hypot(dx,dy);
+  if(d<.01)return;
+  const ux=dx/d,uy=dy/d;
+  const turn=Math.abs(Math.atan2(st.dx*uy-st.dy*ux,st.dx*ux+st.dy*uy));
+  st.dx=st.dx*.82+ux*.18;st.dy=st.dy*.82+uy*.18;
+  const m=Math.hypot(st.dx,st.dy)||1;st.dx/=m;st.dy/=m;
+  if(turn>.25)st.w=Math.min(size*1.35,st.w+size*.09*turn);   // 꺾이는 곳에서 붓을 눌러 굵어짐
+  const ox=-st.dy,oy=st.dx;
+  st.ink=Math.max(0,st.ink-d*(.0008+st.v*.0007));
+  const wet=st.ink-dry;
+  // 먹이 넉넉할 때는 몸통을 채움 (농담 차이 위해 반투명)
+  if(wet>.42){
+    S.strokeStyle=`rgba(20,17,14,${Math.min(.85,(wet-.42)*2.2)})`;S.lineWidth=w*.78;
+    S.beginPath();S.moveTo(st.bx,st.by);S.lineTo(nx,ny);S.stroke();
+  }
+  for(const b of st.br){
+    b.n+=(Math.random()-.5)*.09;b.n*=.96;                    // 털마다 천천히 흔들리는 먹 양
+    const c=b.l*st.ink-dry*(1+Math.abs(b.u)*.6)+b.n;
+    b.on=b.on?c>b.th-.04:c>b.th+.04;                          // 히스테리시스 → 끊김이 결 따라 길게 이어짐
+    const back=b.u*b.u*w*.28;                                 // 가장자리 털이 살짝 뒤처져 붓끝 모양
+    const x=nx+ox*b.u*w*.5-st.dx*back,y=ny+oy*b.u*w*.5-st.dy*back;
+    if(b.on&&b.px!==null){
+      S.strokeStyle=`rgba(20,17,14,${Math.max(.25,Math.min(.95,c+.35))})`;
+      S.lineWidth=Math.max(.6,w/st.br.length*2.1*b.k);
+      S.beginPath();S.moveTo(b.px,b.py);S.lineTo(x,y);S.stroke();
+    }
+    b.px=x;b.py=y;
+  }
+  st.bx=nx;st.by=ny;
+}
+function targetW(pr,pt){
+  if(pt==='pen'&&pr>0)return size*(.15+pr*1.15);
+  return size*Math.max(.14,Math.min(1.05,1.02-st.v*.42));
+}
+// 포인터를 따라가는 붓 — 살짝 늦게 따라와서 곡선이 부드럽고 붓 같은 관성이 생김
+function follow(x,y,t,pr,pt){
+  const d=Math.hypot(x-st.px,y-st.py);
+  if(d<.3)return;
+  const v=Math.min(4,d/Math.max(1,t-st.t));
+  st.v=st.v*.72+v*.28;
+  const tw=targetW(pr,pt),n=Math.ceil(d/1);
+  for(let i=1;i<=n;i++){
+    const tx=st.px+(x-st.px)*i/n,ty=st.py+(y-st.py)*i/n;
+    st.w+=(tw-st.w)*(tw>st.w?.045:.08);
+    if(!st.started){                                          // 첫 움직임 방향을 바로 잡음
+      const a=Math.hypot(tx-st.bx,ty-st.by);if(a>2){st.dx=(tx-st.bx)/a;st.dy=(ty-st.by)/a;st.started=true}
+    }
+    st.ph+=1;const wob=1+Math.sin(st.ph*.021+st.seed)*.07+Math.sin(st.ph*.057)*.04;
+    step(st.bx+(tx-st.bx)*.42,st.by+(ty-st.by)*.42,st.w*wob,st.v*.24+(1-st.ink)*.18);
+  }
+  st.px=x;st.py=y;st.t=t;st.moved=performance.now();st.pool=0;
+}
+// 입필: 45° 기울어진 붓끝이 종이에 닿는 자국
+function press(x,y,r){
+  S.save();S.translate(x,y);S.rotate(-.8);
+  S.fillStyle='rgba(20,17,14,.92)';
+  S.beginPath();S.ellipse(0,0,r*.55,r*.36,0,0,6.283);S.fill();
+  S.fillStyle='rgba(20,17,14,.35)';
+  for(let i=0;i<14;i++){const a=Math.random()*6.283;S.beginPath();S.arc(Math.cos(a)*r*.5,Math.sin(a)*r*.32,r*.06+.5,0,6.283);S.fill()}
+  S.restore();
+}
+function pos(e){return[e.clientX-rect.left,e.clientY-rect.top]}
+
+wrap.addEventListener('pointerdown',e=>{
+  if(e.button>0)return;
+  rect=wrap.getBoundingClientRect();
+  const [x,y]=pos(e);
+  if(!drawn){drawn=true;$('hint').style.opacity=0}
+  if(mode==='seal'){seal(x,y);return}
+  wrap.setPointerCapture(e.pointerId);
+  st={px:x,py:y,bx:x,by:y,t:e.timeStamp,dx:.707,dy:.707,w:size*.5,ink:1,v:0,pool:0,started:false,ph:0,seed:Math.random()*6,
+    moved:performance.now(),down:performance.now(),br:makeBristles()};
+  sc.style.opacity=TONE[tone];
+  press(x,y,size*1.05);
+  hold=setInterval(()=>{
+    if(!st)return;
+    const still=performance.now()-st.moved;
+    if(still<120)return;
+    if(!st.started&&st.w<size*1.1){st.w+=size*.05;press(st.bx,st.by,st.w*1.2)}   // 누르고 있으면 붓이 퍼짐
+    if(still>260&&st.ink>.15&&st.pool<30){st.pool++;st.ink-=.005;bleed(st.bx,st.by,st.w*(.5+st.pool*.04),.06)}
+  },60);
+});
+wrap.addEventListener('pointermove',e=>{
+  if(!st)return;
+  const list=e.getCoalescedEvents?e.getCoalescedEvents():[];
+  for(const p of (list.length?list:[e])){const [x,y]=pos(p);follow(x,y,p.timeStamp,p.pressure,p.pointerType)}
+});
+function end(){
+  if(!st)return;
+  clearInterval(hold);
+  const fast=st.v>.5&&st.started&&performance.now()-st.moved<80;
+  // 남은 거리를 따라잡음
+  for(let i=0;i<14;i++){st.w*=fast?.97:.985;step(st.bx+(st.px-st.bx)*.35,st.by+(st.py-st.by)*.35,st.w,st.v*.24)}
+  if(fast){
+    // 삐침: 진행 방향으로 뾰족하게 빠지는 꼬리
+    const L=Math.min(size*3.2,st.v*size*1.4),n=Math.ceil(L);
+    for(let i=0;i<n;i++){const k=i/n;st.w*=.955;step(st.bx+st.dx,st.by+st.dy,st.w,st.v*.24+k*.6);if(st.w<.8)break}
+  }else if(st.started){
+    // 회봉: 천천히 멈추면 둥글게 머금고 끝남
+    blob(st.bx,st.by,st.w*.55,.55);press(st.bx+st.dx*st.w*.15,st.by+st.dy*st.w*.15,st.w*1.15);
+  }
+  st=null;
+  pushHist();
+  // 종이 결을 먹 위에 살짝 비치게
+  S.save();S.setTransform(1,0,0,1,0,0);S.globalCompositeOperation='destination-out';S.globalAlpha=.3;
+  S.fillStyle=S.createPattern(grain,'repeat');S.fillRect(0,0,sc.width,sc.height);S.restore();
+  M.save();M.setTransform(1,0,0,1,0,0);
+  M.globalAlpha=TONE[tone]*.3;M.filter=`blur(${2*dpr}px)`;M.drawImage(sc,0,0);
+  M.globalAlpha=TONE[tone]*.25;M.filter=`blur(${.7*dpr}px)`;M.drawImage(sc,0,0);
+  M.filter='none';M.globalAlpha=TONE[tone];M.drawImage(sc,0,0);
+  M.restore();
+  S.save();S.setTransform(1,0,0,1,0,0);S.clearRect(0,0,sc.width,sc.height);S.restore();
+}
+wrap.addEventListener('pointerup',end);
+wrap.addEventListener('pointercancel',end);
+
+function pushHist(){hist.push(M.getImageData(0,0,mc.width,mc.height));if(hist.length>10)hist.shift()}
+function undo(){const d=hist.pop();if(d)M.putImageData(d,0,0)}
+
+async function seal(x,y){
+  const t=[...($('sealTxt').value.trim()||'書')].slice(0,4);
+  try{await document.fonts.load("40px 'Song Myung'")}catch(_){}
+  pushHist();
+  const s=Math.max(40,Math.min(140,size*2.4)),h=s/2,j=()=>(Math.random()-.5)*s*.04;
+  M.save();M.translate(x,y);M.rotate((Math.random()-.5)*.08);
+  M.globalAlpha=.92;M.fillStyle='#b3262b';
+  M.beginPath();M.moveTo(-h+j(),-h+j());M.lineTo(h+j(),-h+j());M.lineTo(h+j(),h+j());M.lineTo(-h+j(),h+j());M.closePath();M.fill();
+  M.globalCompositeOperation='destination-out';M.globalAlpha=1;M.fillStyle='#000';
+  M.textAlign='center';M.textBaseline='middle';
+  const put=(ch,cx,cy,fs)=>{M.font=`${fs}px 'Song Myung',serif`;M.fillText(ch,cx,cy+fs*.04)};
+  if(t.length===1)put(t[0],0,0,s*.72);
+  else if(t.length===2){put(t[0],0,-s*.22,s*.42);put(t[1],0,s*.22,s*.42)}
+  else{const q=s*.22,f=s*.4;put(t[0],q,-q,f);put(t[1],q,q,f);put(t[2],-q,-q,f);if(t[3])put(t[3],-q,q,f)}
+  for(let i=0;i<50;i++){M.globalAlpha=.25+Math.random()*.5;M.beginPath();M.arc((Math.random()-.5)*s,(Math.random()-.5)*s,Math.random()*s*.018+.4,0,6.283);M.fill()}
+  M.restore();
+  setMode('brush');
+}
+function setMode(m){mode=m;$('sealBtn').setAttribute('aria-pressed',m==='seal');document.body.classList.toggle('sealing',m==='seal')}
+
+$('sz').addEventListener('input',e=>{size=+e.target.value;$('szv').textContent=size});
+$('tDark').onclick=()=>{tone='dark';$('tDark').setAttribute('aria-pressed',true);$('tLight').setAttribute('aria-pressed',false)};
+$('tLight').onclick=()=>{tone='light';$('tLight').setAttribute('aria-pressed',true);$('tDark').setAttribute('aria-pressed',false)};
+$('sealBtn').onclick=()=>setMode(mode==='seal'?'brush':'seal');
+$('undo').onclick=undo;
+$('clear').onclick=()=>{pushHist();M.save();M.setTransform(1,0,0,1,0,0);M.clearRect(0,0,mc.width,mc.height);M.restore()};
+$('save').onclick=()=>{
+  const c=document.createElement('canvas');c.width=pc.width;c.height=pc.height;
+  const x=c.getContext('2d');x.drawImage(pc,0,0);x.drawImage(mc,0,0);
+  $('ovImg').src=c.toDataURL('image/png');$('ov').classList.add('on');$('ovClose').focus();
+};
+$('ovClose').onclick=()=>$('ov').classList.remove('on');
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')$('ov').classList.remove('on')});
+addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
+  if(e.key==='Escape')$('ov').classList.remove('on');
+});
+fit();
+}
+</script>
+</body>
+</html>
