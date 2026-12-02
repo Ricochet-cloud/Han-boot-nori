@@ -356,16 +356,16 @@ sheet.addEventListener('pointerdown',e=>{
   if(mode==='seal'){seal(x,y);return}
   sheet.setPointerCapture(e.pointerId);
   const s0=size*B().mul;
-  st={id:e.pointerId,s0,px:x,py:y,bx:x,by:y,t:e.timeStamp,dx:.707,dy:.707,w:s0*.5,ink:B().ink,v:0,pool:0,started:false,ph:0,seed:Math.random()*6,
+  st={id:e.pointerId,s0,px:x,py:y,bx:x,by:y,t:e.timeStamp,dx:.707,dy:.707,w:s0*.88,ink:B().ink,v:0,pool:0,started:false,ph:0,seed:Math.random()*6,
     moved:performance.now(),br:makeBristles(s0)};
   sc.style.opacity=TONE[tone];
-  press(x,y,s0*1.05);
+  press(x,y,s0*.92);
   const bl=B().bleed*PP().bleed;
   hold=setInterval(()=>{
     if(!st)return;
     const still=performance.now()-st.moved;
     if(still<120)return;
-    if(!st.started&&st.w<st.s0*1.1){st.w+=st.s0*.05;press(st.bx,st.by,st.w*1.2)}
+    if(!st.started&&st.w<st.s0*1.15){st.w+=st.s0*.04;press(st.bx,st.by,st.w*1.02)}
     if(still>260&&st.ink>.15&&st.pool<30){st.pool++;st.ink-=.005;bleed(st.bx,st.by,st.w*(.5+st.pool*.04*bl),.06*bl)}
   },60);
 });
@@ -377,13 +377,19 @@ sheet.addEventListener('pointermove',e=>{
 function end(e){
   if(!st||(e&&e.pointerId!==st.id))return;
   clearInterval(hold);
-  const fast=st.v>.5&&st.started&&performance.now()-st.moved<80;
-  for(let i=0;i<14;i++){st.w*=fast?.97:.985;step(st.bx+(st.px-st.bx)*.35,st.by+(st.py-st.by)*.35,st.w,dryNow())}
-  if(fast){
-    const L=Math.min(st.s0*3.2,st.v*st.s0*1.4)*B().tail,n=Math.ceil(L);
-    for(let i=0;i<n;i++){st.w*=1-.045/B().tail;step(st.bx+st.dx,st.by+st.dy,st.w,dryNow()+i/n*.6);if(st.w<.8)break}
-  }else if(st.started){
-    blob(st.bx,st.by,st.w*.55,.55);press(st.bx+st.dx*st.w*.15,st.by+st.dy*st.w*.15,st.w*1.15);
+  // 떼기 직전 멈춰 있던 시간만큼 속도를 줄여서 봄 (멈췄다 떼면 0)
+  const still=performance.now()-st.moved;
+  const ve=st.v*Math.max(0,Math.min(1,1-(still-40)/140));
+  const T=Math.max(0,Math.min(1,(ve-.1)/1.0));         // 0 = 천천히 멈춤(회봉), 1 = 빠르게 뺌(삐침)
+  // 붓이 손가락 위치까지 마저 따라옴 (굵기 유지)
+  for(let i=0;i<10;i++)step(st.bx+(st.px-st.bx)*.4,st.by+(st.py-st.by)*.4,st.w,dryNow());
+  if(st.started){
+    const w0=st.w,len=st.s0*(.3+T*1.8)*B().tail,n=Math.max(2,Math.ceil(len/Math.max(.8,st.s0/40)));
+    const rEnd=.6-.56*T, curve=1+T*1.2, dry0=dryNow(), stepLen=len/n;
+    for(let i=1;i<=n;i++){
+      const k=i/n, w=w0*(rEnd+(1-rEnd)*Math.pow(1-k,curve));
+      step(st.bx+st.dx*stepLen,st.by+st.dy*stepLen,w,dry0+T*k*k*.75);
+    }
   }
   const halo=B().bleed*PP().bleed;
   st=null;
