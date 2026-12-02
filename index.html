@@ -78,22 +78,51 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #ov p{margin:0;color:var(--soft);font-size:14px}
 #ov .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 #ov button{background:var(--ink);color:var(--bar)}
+#mbar,.shead,#back,#szprev,.mlbl{display:none}
+#szprev{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(20,17,14,.85);pointer-events:none;z-index:3;transition:opacity .4s}
+button,select,input{touch-action:manipulation}
 @media(max-width:700px){
-  header{order:2;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  header{order:2;padding:0}
   h1{display:none}
-  .tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%;padding-bottom:2px}
-  .tools::-webkit-scrollbar{display:none}
-  .size input{width:76px}
-  #wrap{margin:8px 8px 4px}
+  .tools{position:fixed;left:0;right:0;bottom:0;z-index:8;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:14px;background:var(--bar);
+    border-radius:18px 18px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));max-height:78vh;overflow-y:auto;
+    transform:translateY(105%);transition:transform .25s ease;box-shadow:0 -10px 30px rgba(0,0,0,.18)}
+  .sheet-open .tools{transform:none}
+  .shead{display:flex;align-items:center;justify-content:space-between;font:400 22px 'Song Myung',serif}
+  .shead::before{content:"";position:absolute;left:50%;top:6px;width:40px;height:4px;border-radius:2px;background:var(--line);transform:translateX(-50%)}
+  .tools .grp{display:grid;grid-template-columns:5.2em minmax(0,1fr);align-items:center;background:transparent;border:0;padding:0;gap:8px}
+  .tools .lbl{padding:0;font-size:14px}
+  .tools .size{grid-template-columns:5.2em minmax(0,1fr) 2.4em;padding:0}
+  .size input{width:100%;height:44px}
+  .tools select{width:100%;max-width:none;min-height:46px;border:1px solid var(--line);border-radius:10px;font-size:16px;padding:0 10px}
+  .tools .txt{grid-column:2;width:100%;min-height:44px}
+  #toneGrp,#sealBtn{display:none}
+  .mlbl{display:block}
+  .sealing .tools #sealTxt,.tools #sealTxt{display:block}
+  .tools .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+  .tools .acts button{min-height:46px;border:1px solid var(--line);border-radius:10px}
+  .tools #undo,.tools #save{display:none}
+  #back{position:fixed;inset:0;background:rgba(20,16,12,.35);z-index:7}
+  .sheet-open #back{display:block}
+  #mbar{display:flex;order:3;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  #mbar button{flex:1 1 0;min-height:48px;padding:0 4px;background:var(--bar);border:1px solid var(--line);border-radius:12px;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15}
+  #mbar button small{font-size:11px;color:var(--soft)}
+  #mbar button[aria-pressed=true] small{color:inherit;opacity:.8}
+  #mbar #mSeal[aria-pressed=true]{background:var(--seal);color:#fff;border-color:var(--seal)}
+  #szprev{display:block;opacity:0}
+  #wrap{margin:8px 8px 2px}
   .scroll #wrap{margin:34px 8px 30px}
+  #upd{bottom:calc(72px + env(safe-area-inset-bottom))}
 }
+@media(prefers-reduced-motion:reduce){.tools,#szprev{transition:none}}
 @media(prefers-reduced-motion:reduce){#hint,#toast{transition:none}}
 </style>
 </head>
 <body>
 <header>
   <h1>먹물 서예<span>놀이</span></h1>
-  <div class="tools">
+  <div class="tools" id="tools">
+    <div class="shead"><span>붓과 종이</span><button id="sClose" aria-label="닫기">닫기</button></div>
     <div class="grp size"><span class="lbl">크기</span><input id="sz" type="range" min="4" max="60" value="20" aria-label="붓 크기"><output id="szv">20</output></div>
     <div class="grp"><span class="lbl">붓</span>
       <select id="brush" aria-label="붓 종류">
@@ -109,21 +138,30 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         <option>ㄱㄴㄷ</option><option>가나다</option><option>사랑</option><option>一切唯心造</option><option value="*">직접 입력</option>
       </select>
       <input id="traceTxt" class="txt" maxlength="8" placeholder="글자" aria-label="따라쓸 글자 직접 입력"></div>
-    <div class="grp" role="group" aria-label="먹 농도">
+    <div class="grp" id="toneGrp" role="group" aria-label="먹 농도">
       <button id="tDark" aria-pressed="true">진먹</button><button id="tLight" aria-pressed="false">연먹</button></div>
     <div class="grp">
-      <button id="sealBtn" class="seal" aria-pressed="false">낙관</button>
+      <span class="lbl mlbl">낙관 글자</span><button id="sealBtn" class="seal" aria-pressed="false">낙관</button>
       <input id="sealTxt" class="txt" maxlength="4" value="書" aria-label="낙관 글자"></div>
-    <div class="grp">
+    <div class="grp acts">
       <button id="undo">되돌리기</button><button id="clear">새 종이</button><button id="save">저장</button><button id="installBtn">앱 설치</button></div>
   </div>
 </header>
 <div id="wrap">
   <div id="sheet">
     <canvas id="pc"></canvas><canvas id="gc"></canvas><canvas id="mc"></canvas><canvas id="sc"></canvas>
+    <div id="szprev"></div>
     <div id="hint"><b>붓을 대보세요</b>천천히 누르면 굵게, 빠르게 쓸면 가늘게 갈라져요.<br>한 곳에 멈춰 있으면 먹이 번져요.</div>
   </div>
 </div>
+<div id="mbar">
+  <button id="mOpen"><span>붓·종이</span><small id="mInfo">중필 · 화선지</small></button>
+  <button id="mTone" aria-pressed="false"><span>진먹</span><small>농도</small></button>
+  <button id="mSeal" aria-pressed="false"><span>낙관</span><small>찍기</small></button>
+  <button id="mUndo"><span>되돌리기</span><small>두 손가락 탭</small></button>
+  <button id="mSave"><span>저장</span><small>사진</small></button>
+</div>
+<div id="back"></div>
 <div id="toast"></div>
 <div id="upd" role="status"><span>새 버전이 있어요</span><button id="updBtn">새로고침</button></div>
 <div id="ov" role="dialog" aria-label="저장할 이미지">
@@ -292,8 +330,26 @@ function press(x,y,r){
 }
 function pos(e){return[e.clientX-rect.left,e.clientY-rect.top]}
 
+const touches=new Map();let two=null;
+function cancelStroke(){if(!st)return;clearInterval(hold);st=null;S.save();S.setTransform(1,0,0,1,0,0);S.clearRect(0,0,sc.width,sc.height);S.restore()}
 sheet.addEventListener('pointerdown',e=>{
-  if(e.button>0||st)return;
+  if(e.pointerType==='touch'){
+    touches.set(e.pointerId,[e.clientX,e.clientY]);
+    if(touches.size===2){cancelStroke();two={t:performance.now(),moved:false,start:new Map(touches)};return}
+    if(touches.size>2)return;
+  }
+},true);
+sheet.addEventListener('pointermove',e=>{
+  if(!two||!touches.has(e.pointerId))return;
+  const s0=two.start.get(e.pointerId);if(s0&&Math.hypot(e.clientX-s0[0],e.clientY-s0[1])>14)two.moved=true;
+},true);
+const touchUp=e=>{
+  if(!touches.delete(e.pointerId))return;
+  if(two&&!touches.size){if(!two.moved&&performance.now()-two.t<450)undo(true);two=null}
+};
+sheet.addEventListener('pointerup',touchUp,true);sheet.addEventListener('pointercancel',touchUp,true);
+sheet.addEventListener('pointerdown',e=>{
+  if(e.button>0||st||two||touches.size>1)return;
   rect=sheet.getBoundingClientRect();
   const [x,y]=pos(e);
   if(!drawn){drawn=true;$('hint').style.opacity=0}
@@ -352,7 +408,7 @@ sheet.addEventListener('pointercancel',end);
 sheet.addEventListener('contextmenu',e=>e.preventDefault());
 
 function pushHist(){hist.push(M.getImageData(0,0,mc.width,mc.height));if(hist.length>(touch?6:10))hist.shift()}
-function undo(){const d=hist.pop();if(d)M.putImageData(d,0,0)}
+function undo(fb){const d=hist.pop();if(d){M.putImageData(d,0,0);if(fb){navigator.vibrate?.(15);toast('되돌렸어요')}}else if(fb)toast('더 되돌릴 게 없어요')}
 
 async function seal(x,y){
   const t=[...($('sealTxt').value.trim()||'書')].slice(0,4);
@@ -372,13 +428,18 @@ async function seal(x,y){
   M.restore();
   setMode('brush');
 }
-function setMode(m){mode=m;$('sealBtn').setAttribute('aria-pressed',m==='seal');document.body.classList.toggle('sealing',m==='seal')}
+function setMode(m){mode=m;$('sealBtn').setAttribute('aria-pressed',m==='seal');$('mSeal').setAttribute('aria-pressed',m==='seal');if(m==='seal')toast('낙관 찍을 곳을 탭하세요');document.body.classList.toggle('sealing',m==='seal')}
 function setSize(v){size=v;$('sz').value=v;$('szv').textContent=v}
+function info(){$('mInfo').textContent=$('brush').selectedOptions[0].text+' · '+$('paperSel').selectedOptions[0].text.replace(' 한지','')}
+function setTone(t){tone=t;$('tDark').setAttribute('aria-pressed',t==='dark');$('tLight').setAttribute('aria-pressed',t==='light');
+  const b=$('mTone');b.firstElementChild.textContent=t==='dark'?'진먹':'연먹';}
+function sheetOpen(on){document.body.classList.toggle('sheet-open',on)}
+function sizePrev(){const e=$('szprev'),d=Math.max(4,size*B().mul*1.15);e.style.width=e.style.height=d+'px';e.style.opacity=1;clearTimeout(sizePrev.t);sizePrev.t=setTimeout(()=>e.style.opacity=0,700)}
 
-$('sz').addEventListener('input',e=>setSize(+e.target.value));
-$('brush').addEventListener('change',e=>{bk=e.target.value;toast({mid:'중필 — 기본 붓',fine:'세필 — 가늘고 탄력 있는 붓',big:'대필 — 굵고 잘 번지는 붓',dry:'갈필 — 먹이 적어 거칠게 갈라지는 붓'}[bk])});
+$('sz').addEventListener('input',e=>{setSize(+e.target.value);sizePrev()});
+$('brush').addEventListener('change',e=>{bk=e.target.value;info();sizePrev();toast({mid:'중필 — 기본 붓',fine:'세필 — 가늘고 탄력 있는 붓',big:'대필 — 굵고 잘 번지는 붓',dry:'갈필 — 먹이 적어 거칠게 갈라지는 붓'}[bk])});
 $('paperSel').addEventListener('change',e=>{
-  const was=PP().tall;pk=e.target.value;const now=PP().tall;
+  const was=PP().tall;pk=e.target.value;const now=PP().tall;info();
   document.body.classList.toggle('scroll',!!now);
   if(was!==now){fit(true);toast(now?'족자로 바꿨어요 (종이가 새로 깔려요)':'종이가 새로 깔려요')}
   else{paper();toast({hwa:'화선지 — 잘 번져요',jang:'장지 — 덜 번지고 매끈해요',pink:'홍매 한지',jade:'옥색 한지'}[pk])}
@@ -389,15 +450,38 @@ $('trace').addEventListener('change',e=>{
   guide();
 });
 $('traceTxt').addEventListener('input',e=>{traceText=e.target.value;guide()});
-$('tDark').onclick=()=>{tone='dark';$('tDark').setAttribute('aria-pressed',true);$('tLight').setAttribute('aria-pressed',false)};
-$('tLight').onclick=()=>{tone='light';$('tLight').setAttribute('aria-pressed',true);$('tDark').setAttribute('aria-pressed',false)};
+$('tDark').onclick=()=>setTone('dark');
+$('tLight').onclick=()=>setTone('light');
 $('sealBtn').onclick=()=>setMode(mode==='seal'?'brush':'seal');
 $('undo').onclick=undo;
-$('clear').onclick=()=>{pushHist();M.save();M.setTransform(1,0,0,1,0,0);M.clearRect(0,0,mc.width,mc.height);M.restore()};
+$('mOpen').onclick=()=>sheetOpen(true);
+$('sClose').onclick=()=>sheetOpen(false);
+$('back').onclick=()=>sheetOpen(false);
+$('mTone').onclick=()=>setTone(tone==='dark'?'light':'dark');
+$('mSeal').onclick=()=>setMode(mode==='seal'?'brush':'seal');
+$('mUndo').onclick=()=>undo(true);
+$('mSave').onclick=()=>$('save').click();
+info();
+$('clear').onclick=()=>{pushHist();M.save();M.setTransform(1,0,0,1,0,0);M.clearRect(0,0,mc.width,mc.height);M.restore();sheetOpen(false);toast('새 종이를 깔았어요 · 되돌리기로 복구할 수 있어요')};
 $('save').onclick=()=>{
   const c=document.createElement('canvas');c.width=pc.width;c.height=pc.height;
   const x=c.getContext('2d');x.drawImage(pc,0,0);x.drawImage(mc,0,0);
-  $('ovImg').src=c.toDataURL('image/png');$('ov').classList.add('on');$('ovClose').focus();
+  sheetOpen(false);
+  const name='서예놀이-'+new Date().toISOString().slice(0,10)+'.png';
+  const fallback=()=>{$('ovImg').src=c.toDataURL('image/png');$('ov').classList.add('on');$('ovClose').focus()};
+  c.toBlob(async blob=>{
+    if(!blob)return fallback();
+    const file=new File([blob],name,{type:'image/png'});
+    if(touch&&navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:'먹물 서예놀이'});return}catch(err){if(err&&err.name==='AbortError')return}
+    }
+    if(window.top===window){
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('이미지로 저장했어요');
+      if(!touch)return;
+    }
+    fallback();
+  },'image/png');
 };
 $('ovClose').onclick=()=>$('ov').classList.remove('on');
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov')$('ov').classList.remove('on')});
@@ -406,7 +490,7 @@ addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
   if(e.key==='Escape')$('ov').classList.remove('on');
 });
-if(touch)$('hint').innerHTML='<b>붓을 대보세요</b>천천히 쓸면 굵게, 빠르게 쓸면 가늘게 갈라져요.<br>손가락을 멈추고 있으면 먹이 번져요.';
+if(touch)$('hint').innerHTML='<b>붓을 대보세요</b>천천히 쓸면 굵게, 빠르게 쓸면 가늘게 갈라져요.<br>손가락을 멈추면 먹이 번지고, 두 손가락으로 탭하면 되돌려요.';
 fit();
 
 // ── PWA: 서비스 워커 등록, 설치 버튼, 업데이트 알림 ──
