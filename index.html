@@ -98,13 +98,19 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .sprev{display:flex;align-items:center;gap:12px}
 #sealPrev{width:180px;height:180px;background:#f3ecdb;border-radius:8px;border:1px solid var(--line)}
 .bgrp{position:relative}
+.inks{display:flex;gap:2px}
+.ink{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:38px;padding:3px 5px;font-size:11px;color:var(--soft)}
+.ink i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.ink span{display:none}
+.ink[aria-checked=true]{background:color-mix(in srgb,var(--ink) 10%,transparent)}.ink[aria-checked=true] i{box-shadow:0 0 0 2px var(--bar),0 0 0 4px var(--seal)}
+.tali #sheet{border-radius:0;box-shadow:0 2px 4px rgba(60,40,10,.25),0 18px 30px -12px rgba(60,40,10,.5)}
 .galtop{border:1px solid var(--line);background:var(--bar);font-size:14px;margin-right:auto}
 #frm,#lb{position:fixed;inset:0;z-index:12;display:none;align-items:center;justify-content:center;background:rgba(20,16,12,.55);padding:16px}
 #frm.on,#lb.on{display:flex}
 .frbox{width:min(560px,100%);max-height:94vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px;background:var(--bar);border-radius:16px;padding:14px 16px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .frstage{height:min(46vh,380px);display:flex;align-items:center;justify-content:center;background:linear-gradient(#e9e0cf,#d6c8ad);border-radius:10px;padding:14px}
 #frPrev{filter:drop-shadow(0 10px 14px rgba(40,25,10,.4));max-width:100%;max-height:100%}
-.frchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.frchips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .frchip{min-height:42px;border:1.5px solid var(--line);border-radius:10px;font-size:14px}
 .frchip[aria-checked=true]{border-color:var(--seal);color:var(--seal);font-weight:700}
 .frrow{display:grid;grid-template-columns:5em minmax(0,1fr);align-items:center;gap:8px}
@@ -125,6 +131,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .work button{padding:0;min-height:0;background:none;position:relative}
 .work img{display:block;max-width:100%;max-height:300px;filter:drop-shadow(0 14px 16px rgba(40,25,10,.38)) drop-shadow(0 2px 3px rgba(40,25,10,.3))}
 .work.tall img{max-height:380px}
+.work.tali img{transform:rotate(var(--rot,0deg));filter:drop-shadow(0 6px 8px rgba(40,25,10,.35)) drop-shadow(0 1px 1px rgba(40,25,10,.3))}
 .work figcaption{display:flex;flex-direction:column;align-items:center;padding:5px 12px;background:linear-gradient(#e9d9a8,#c9ad68);border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.5);color:#3b2b10;position:relative}
 .work figcaption b{font:400 15px 'Song Myung',serif}.work figcaption small{font-size:11px;opacity:.75}
 .galempty{grid-column:1/-1;text-align:center;color:#7a6a52;padding:60px 10px;font-size:16px}
@@ -225,6 +232,9 @@ button,select,input{touch-action:manipulation}
   .stabs button[aria-selected=true]{background:var(--ink);color:var(--bar);border-color:var(--ink)}
   .shead{gap:8px;padding-top:8px}
   .tools #toneGrp{display:grid;grid-template-columns:5.2em 1fr 1fr}
+  .tools .inkgrp{grid-template-columns:5.2em minmax(0,1fr)}
+  .inks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.ink{min-height:56px}.ink i{width:28px;height:28px}.ink span{display:block}
+  .tali #wrap{margin:14px 10px 10px}
   .tools #toneGrp button,.tools #sndBtn{min-height:44px;border:1px solid var(--line);border-radius:10px}
   .tools #sndGrp{grid-template-columns:5.2em 1fr}
   .focus header,.focus #mbar,.focus #gridBtn{display:none}
@@ -253,7 +263,7 @@ button,select,input{touch-action:manipulation}
       <div class="bpop" id="bPop" role="listbox" aria-label="붓 고르기"><button class="bcard" data-b="mid" role="option" aria-selected="true"><svg class="bico" viewBox="0 0 24 74" aria-hidden="true"><rect x="8.5" y="2" width="7" height="36" rx="2" fill="#b98f5a"/><rect x="8.5" y="13" width="7" height="1.6" fill="#8a6338"/><rect x="8.5" y="26" width="7" height="1.6" fill="#8a6338"/><rect x="7.7" y="37" width="8.6" height="7" rx="1.5" fill="#3b2c1e"/><g fill="currentColor"><path d="M7.5 44 Q6 60 12 71 Q18 60 16.5 44Z"/></g></svg><span class="btx"><b>중필</b><small>기본 붓 · 굵기 변화가 고름</small></span><img src="img/brush-mid.png" alt="중필 획 견본" width="380" height="38"></button><button class="bcard" data-b="fine" role="option" aria-selected="false"><svg class="bico" viewBox="0 0 24 74" aria-hidden="true"><rect x="9.5" y="2" width="5" height="36" rx="2" fill="#b98f5a"/><rect x="9.5" y="13" width="5" height="1.6" fill="#8a6338"/><rect x="9.5" y="26" width="5" height="1.6" fill="#8a6338"/><rect x="8.7" y="37" width="6.6" height="7" rx="1.5" fill="#3b2c1e"/><g fill="currentColor"><path d="M10 44 Q8.5 58 12 71 Q15.5 58 14 44Z"/></g></svg><span class="btx"><b>세필</b><small>가늘고 탄력 · 작은 글씨, 삐침이 길게</small></span><img src="img/brush-fine.png" alt="세필 획 견본" width="380" height="38"></button><button class="bcard" data-b="big" role="option" aria-selected="false"><svg class="bico" viewBox="0 0 24 74" aria-hidden="true"><rect x="6.5" y="2" width="11" height="36" rx="2" fill="#b98f5a"/><rect x="6.5" y="13" width="11" height="1.6" fill="#8a6338"/><rect x="6.5" y="26" width="11" height="1.6" fill="#8a6338"/><rect x="5.7" y="37" width="12.6" height="7" rx="1.5" fill="#3b2c1e"/><g fill="currentColor"><path d="M4 43 Q1.5 62 12 71.5 Q22.5 62 20 43Z"/></g></svg><span class="btx"><b>대필</b><small>굵고 잘 번짐 · 큰 글씨 한 자</small></span><img src="img/brush-big.png" alt="대필 획 견본" width="380" height="38"></button><button class="bcard" data-b="dry" role="option" aria-selected="false"><svg class="bico" viewBox="0 0 24 74" aria-hidden="true"><rect x="8.5" y="2" width="7" height="36" rx="2" fill="#b98f5a"/><rect x="8.5" y="13" width="7" height="1.6" fill="#8a6338"/><rect x="8.5" y="26" width="7" height="1.6" fill="#8a6338"/><rect x="7.7" y="37" width="8.6" height="7" rx="1.5" fill="#3b2c1e"/><g fill="currentColor"><path d="M7.5 44 Q7 52 8 56 L16 56 Q17 52 16.5 44Z"/><path d="M8.5 55 L5 70 M10.5 56 L9.5 71 M12 56 L12.5 71.5 M13.5 56 L15.5 70.5 M15.5 55 L19 68.5" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></g></svg><span class="btx"><b>갈필</b><small>먹이 적어 거칠게 갈라짐 · 힘찬 느낌</small></span><img src="img/brush-dry.png" alt="갈필 획 견본" width="380" height="38"></button></div></div>
     <div class="grp" data-tab="paper"><span class="lbl">종이</span>
       <select id="paperSel" aria-label="종이 종류">
-        <option value="hwa">화선지</option><option value="jang">장지</option><option value="dak">닥종이</option><option value="old">고서지</option><option value="gold">금박 한지</option><option value="line">괘선지</option><option value="pink">홍매 한지</option><option value="jade">옥색 한지</option><option value="black">먹지(흑지)</option><option value="scroll">족자</option>
+        <option value="hwa">화선지</option><option value="jang">장지</option><option value="dak">닥종이</option><option value="old">고서지</option><option value="gold">금박 한지</option><option value="line">괘선지</option><option value="pink">홍매 한지</option><option value="jade">옥색 한지</option><option value="black">먹지(흑지)</option><option value="gamji">감지(쪽빛)</option><option value="gwi">괴황지(부적)</option><option value="scroll">족자</option>
       </select></div>
     <div class="grp" data-tab="char"><span class="lbl">따라쓰기</span>
       <select id="trace" aria-label="따라쓸 글자">
@@ -265,6 +275,7 @@ button,select,input{touch-action:manipulation}
       <input id="traceTxt" class="txt" maxlength="8" placeholder="글자" aria-label="따라쓸 글자 직접 입력">
       <button id="findBtn" class="findbtn">한자 찾기</button></div>
     <div class="grp size" data-tab="char"><span class="lbl">보정</span><input id="cor" type="range" min="0" max="100" value="70" aria-label="획 보정 강도"><output id="corv">70</output></div>
+    <div class="grp inkgrp" data-tab="brush"><span class="lbl">먹 색</span><div class="inks" id="inks" role="radiogroup" aria-label="먹 색"></div></div>
     <div class="grp" id="toneGrp" data-tab="brush" role="group" aria-label="먹 농도"><span class="lbl mlbl">먹 농도</span>
       <button id="tDark" aria-pressed="true">진먹</button><button id="tLight" aria-pressed="false">연먹</button></div>
     <div class="grp sgrp" data-tab="seal"><span class="lbl mlbl">낙관</span>
@@ -344,6 +355,10 @@ const $=id=>document.getElementById(id);
 const wrap=$('wrap'),sheet=$('sheet'),pc=$('pc'),gc=$('gc'),mc=$('mc'),sc=$('sc');
 const P=pc.getContext('2d'),G=gc.getContext('2d'),M=mc.getContext('2d'),S=sc.getContext('2d');
 const TONE={dark:.95,light:.4};
+// 먹 색: 먹·주묵(붉은 먹, 부적)·금니·은니(금속 광택)·청묵(푸른 먹)·다묵(갈색 먹)
+const INKS={meok:{n:'먹',rgb:'20,17,14'},ju:{n:'주묵',rgb:'184,36,26'},gold:{n:'금니',rgb:'204,163,74',metal:['255,236,170','120,84,20']},
+  silver:{n:'은니',rgb:'178,182,188',metal:['255,255,255','90,94,102']},cheong:{n:'청묵',rgb:'24,38,72'},da:{n:'다묵',rgb:'78,48,24'}};
+let inkK='meok';
 const touch=matchMedia('(pointer:coarse)').matches;
 // 붓 종류: mul 크기배율, dep 먹 소모, wet 몸통 채움 기준, dry 갈라짐, thin 속도에 따른 가늘어짐, lw 털 굵기, tail 삐침 길이, bleed 번짐, ink 처음 먹 양, bris 털 수
 const BRUSH={
@@ -363,7 +378,9 @@ const PAPER={
   line:{name:'괘선지',bg:'#f6efdd',fc:'150,125,85',fiber:.6,mot:.6,edge:.7,bleed:.6,grain:.2,lines:true},
   pink:{name:'홍매 한지',bg:'#efd9d1',fc:'150,90,80',fiber:.9,mot:1,edge:.9,bleed:.85,grain:.26},
   jade:{name:'옥색 한지',bg:'#dce6d9',fc:'90,120,95',fiber:.9,mot:1,edge:.9,bleed:.85,grain:.26},
-  black:{name:'먹지(흑지)',bg:'#1e1c1a',fc:'120,110,95',fiber:.8,mot:1,edge:.8,bleed:.7,grain:.25,ink:'214,176,96',dark:true},
+  black:{name:'먹지(흑지)',bg:'#1e1c1a',fc:'120,110,95',fiber:.8,mot:1,edge:.8,bleed:.7,grain:.25,ink:'gold',dark:true},
+  gamji:{name:'감지(쪽빛)',bg:'#1c2a4d',fc:'120,140,190',fiber:.9,mot:1.2,edge:1,bleed:.7,grain:.22,ink:'gold',dark:true},
+  gwi:{name:'괴황지(부적)',bg:'#ecc95a',fc:'150,105,20',fiber:1.1,mot:1.3,edge:1.2,bleed:.85,grain:.26,ink:'ju',tall:true,tali:true},
   scroll:{name:'족자',bg:'#f3ecdb',fc:'140,110,60',fiber:1,mot:1,edge:1,bleed:1,grain:.3,tall:true}};
 let IC='20,17,14';
 // ── 붓 소리: 녹음 없이 잡음을 걸러 종이에 붓이 스치는 소리를 만듦 ──
@@ -401,7 +418,7 @@ const B=()=>BRUSH[bk],PP=()=>PAPER[pk];
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
 
 function paper(){
-  const p=PP(),R=Math.random,A=W*H;IC=p.ink||'20,17,14';
+  const p=PP(),R=Math.random,A=W*H;IC=INKS[inkK].rgb;
   P.globalCompositeOperation='source-over';P.globalAlpha=1;
   P.fillStyle=p.bg;P.fillRect(0,0,W,H);
   // 구름무늬 얼룩: 종이 두께가 고르지 않아 생기는 옅은 명암
@@ -441,6 +458,14 @@ function paper(){
     P.strokeStyle='rgba(179,38,43,.42)';P.lineWidth=2;P.strokeRect(m-4,m-4,W-2*m+8,H-2*m+8);P.lineWidth=.8;P.strokeRect(m,m,W-2*m,H-2*m);
     P.lineWidth=.7;P.strokeStyle='rgba(179,38,43,.3)';
     for(let i=1;i<cols;i++){P.beginPath();P.moveTo(m+i*cw,m);P.lineTo(m+i*cw,H-m);P.stroke()}
+  }
+  // 부적 테두리: 붉은 이중선 + 모서리 꺾쇠
+  if(p.tali){
+    const m=Math.min(W,H)*.07,R2='184,36,26';
+    P.strokeStyle=`rgba(${R2},.75)`;P.lineWidth=Math.max(2.5,W*.012);P.strokeRect(m,m,W-2*m,H-2*m);
+    P.lineWidth=Math.max(1,W*.004);P.strokeRect(m+W*.025,m+W*.025,W-2*m-W*.05,H-2*m-W*.05);
+    const q=W*.06;P.lineWidth=Math.max(2,W*.008);
+    for(const [cx,cy,sx,sy] of [[m,m,1,1],[W-m,m,-1,1],[m,H-m,1,-1],[W-m,H-m,-1,-1]]){P.beginPath();P.moveTo(cx+sx*q*1.6,cy+sy*q*.55);P.lineTo(cx+sx*q*.55,cy+sy*q*.55);P.lineTo(cx+sx*q*.55,cy+sy*q*1.6);P.stroke()}
   }
   // 가장자리 그늘 + 가운데 빛
   const g=P.createRadialGradient(W/2,H/2,Math.min(W,H)*.15,W/2,H/2,Math.hypot(W,H)*.6);
@@ -516,12 +541,12 @@ function classify(p,cum,cs){
   return{type,end:hook?'ti':type,hook};
 }
 function drawGuide(){
-  G.clearRect(0,0,W,H);const GC=PP().dark?'235,220,190':'60,48,36';
+  G.clearRect(0,0,W,H);const GC=PP().dark?'235,220,190':'60,48,36',GR=inkK==='ju'||PP().tali?'34,74,150':PP().dark?'232,120,110':'179,38,43';
   let shown=false;
   for(const c of cells){
     const {x,y,h}=c;
-    G.strokeStyle='rgba(179,38,43,.32)';G.lineWidth=1.2;G.setLineDash([]);G.strokeRect(x-h,y-h,h*2,h*2);
-    G.lineWidth=.8;G.setLineDash([5,5]);G.strokeStyle='rgba(179,38,43,.2)';
+    G.strokeStyle=`rgba(${GR},.32)`;G.lineWidth=1.2;G.setLineDash([]);G.strokeRect(x-h,y-h,h*2,h*2);
+    G.lineWidth=.8;G.setLineDash([5,5]);G.strokeStyle=`rgba(${GR},.2)`;
     G.beginPath();G.moveTo(x-h,y);G.lineTo(x+h,y);G.moveTo(x,y-h);G.lineTo(x,y+h);G.moveTo(x-h,y-h);G.lineTo(x+h,y+h);G.moveTo(x+h,y-h);G.lineTo(x-h,y+h);G.stroke();
     G.setLineDash([]);
     if(!c.paths){
@@ -532,7 +557,7 @@ function drawGuide(){
     if(nx<0)continue;
     G.save();G.translate(x-h,y-h);const k=2*h/1024;G.scale(k,-k);G.translate(0,-900);
     c.paths.forEach((p,j)=>{G.fillStyle=done[j]?`rgba(${GC},.05)`:`rgba(${GC},.15)`;G.fill(p)});
-    if(showNext){G.fillStyle='rgba(179,38,43,.26)';G.fill(c.paths[nx])}
+    if(showNext){G.fillStyle=`rgba(${GR},.26)`;G.fill(c.paths[nx])}
     G.restore();
     if(showNext){
       shown=true;const ns=c.strokes[nx],pg=(progMap.get(c.key)||[])[nx]||0,pf0=pg/ns.L,r=Math.max(7,h*.045);
@@ -541,13 +566,13 @@ function drawGuide(){
       const [sx,sy]=at(pf0);
       const a0=pf0>0?pf0+.04:ns.L<h*.35?.05:.12,a1=Math.min(.98,pf0>0?pf0+.4:ns.L<h*.35?.95:.5),p0=at(a0),p1=at(a1),q=at(a1-.06);
       if(ns.L>r*3){
-        G.strokeStyle='rgba(179,38,43,.85)';G.fillStyle='rgba(179,38,43,.85)';G.lineWidth=Math.max(2,h*.014);G.lineCap='round';
+        G.strokeStyle=`rgba(${GR},.85)`;G.fillStyle=`rgba(${GR},.85)`;G.lineWidth=Math.max(2,h*.014);G.lineCap='round';
         G.beginPath();for(let f2=a0;f2<=a1;f2+=.02){const p=at(f2);f2===a0?G.moveTo(p[0],p[1]):G.lineTo(p[0],p[1])}G.stroke();
         const ang=Math.atan2(p1[1]-q[1],p1[0]-q[0]),ah=Math.max(8,h*.05);
         G.beginPath();G.moveTo(p1[0]+Math.cos(ang)*ah*.4,p1[1]+Math.sin(ang)*ah*.4);
         G.lineTo(p1[0]+Math.cos(ang+2.5)*ah,p1[1]+Math.sin(ang+2.5)*ah);G.lineTo(p1[0]+Math.cos(ang-2.5)*ah,p1[1]+Math.sin(ang-2.5)*ah);G.closePath();G.fill();
       }
-      G.fillStyle='rgba(179,38,43,.85)';G.beginPath();G.arc(sx,sy,r,0,6.283);G.fill();
+      G.fillStyle=`rgba(${GR},.85)`;G.beginPath();G.arc(sx,sy,r,0,6.283);G.fill();
       G.fillStyle='#fff';G.font=`bold ${r*1.2}px 'Gowun Dodum',sans-serif`;G.textAlign='center';G.textBaseline='middle';G.fillText(nx+1,sx,sy+r*.05);
     }
   }
@@ -922,7 +947,16 @@ function end(e){
   }
   S.save();S.setTransform(1,0,0,1,0,0);S.globalCompositeOperation='destination-out';S.globalAlpha=PP().grain;
   S.fillStyle=S.createPattern(grain,'repeat');S.fillRect(0,0,sc.width,sc.height);S.restore();
-  const a=TONE[tone];
+  const a=TONE[tone],mt=INKS[inkK].metal;
+  if(mt){
+    S.save();S.setTransform(1,0,0,1,0,0);S.globalCompositeOperation='source-atop';
+    const g=S.createLinearGradient(0,0,sc.width*.35,sc.height*.6);
+    for(let i=0;i<=12;i++)g.addColorStop(i/12,i%2?`rgba(${mt[0]},.42)`:`rgba(${mt[1]},.32)`);
+    S.fillStyle=g;S.fillRect(0,0,sc.width,sc.height);
+    S.fillStyle=`rgba(${mt[0]},.95)`;
+    for(let i=0,n=sc.width*sc.height/900;i<n;i++){S.globalAlpha=.3+Math.random()*.7;S.beginPath();S.arc(Math.random()*sc.width,Math.random()*sc.height,(.4+Math.random()*1.1)*dpr,0,6.283);S.fill()}
+    S.restore();
+  }
   M.save();M.setTransform(1,0,0,1,0,0);
   if(canBlur){
     M.globalAlpha=a*.3*Math.min(1.4,halo);M.filter=`blur(${2*dpr*halo}px)`;M.drawImage(sc,0,0);
@@ -1013,6 +1047,12 @@ function setBrush(k){
 function keepIn(p){p.style.left='';if(!p.classList.contains('open')||getComputedStyle(p).position!=='absolute')return;const r=p.getBoundingClientRect(),over=r.right-(innerWidth-8);if(over>0)p.style.left=-Math.min(over,r.left-8)+'px'}
 function bPop(on){$('bPop').classList.toggle('open',on);$('bBtn').setAttribute('aria-expanded',on);keepIn($('bPop'))}
 function info(){$('mInfo').textContent=$('brush').selectedOptions[0].text}
+function inkSw(k){const v=INKS[k];return v.metal?`radial-gradient(circle at 35% 30%,rgb(${v.metal[0]}),rgb(${v.rgb}) 45%,rgb(${v.metal[1]}))`:`rgb(${v.rgb})`}
+function setInk(k,quiet){
+  inkK=k;IC=INKS[k].rgb;
+  document.querySelectorAll('.ink').forEach(b=>b.setAttribute('aria-checked',b.dataset.k===k));
+  drawGuide();if(!quiet)toast({meok:'먹',ju:'주묵 — 붉은 먹, 부적·연하장에',gold:'금니 — 금가루 먹, 어두운 종이에 잘 어울려요',silver:'은니 — 은가루 먹',cheong:'청묵 — 짙은 푸른 먹',da:'다묵 — 따뜻한 갈색 먹'}[k]);
+}
 function setTone(t){tone=t;$('tDark').setAttribute('aria-pressed',t==='dark');$('tLight').setAttribute('aria-pressed',t==='light')}
 function sheetOpen(on,tab){document.body.classList.toggle('sheet-open',on);if(on)setTab(tab||setTab.cur||'brush')}
 function setTab(t){setTab.cur=t;document.querySelectorAll('.stabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
@@ -1023,7 +1063,10 @@ $('sz').addEventListener('input',e=>{setSize(+e.target.value);sizePrev()});
 $('brush').addEventListener('change',e=>{bk=e.target.value;info();sizePrev();toast({mid:'중필 — 기본 붓',fine:'세필 — 가늘고 탄력 있는 붓',big:'대필 — 굵고 잘 번지는 붓',dry:'갈필 — 먹이 적어 거칠게 갈라지는 붓'}[bk])});
 $('paperSel').addEventListener('change',e=>{
   const was=PP().tall;pk=e.target.value;const now=PP().tall;info();
-  document.body.classList.toggle('scroll',!!now);
+  document.body.classList.toggle('tali',!!PP().tali);
+  if(PP().ink&&inkK!==PP().ink){setInk(PP().ink,true);setTimeout(()=>toast(`${PP().name}엔 ${INKS[inkK].n}이 어울려서 바꿨어요 — 붓 탭에서 다시 고를 수 있어요`),1900)}
+  else if(!PP().dark&&(inkK==='gold'||inkK==='silver')&&!PP().ink){setInk('meok',true)}
+  document.body.classList.toggle('scroll',!!now&&!PP().tali);
   if(was!==now){fit(true);toast(now?'족자로 바꿨어요 (종이가 새로 깔려요)':'종이가 새로 깔려요')}
   else{paper();toast({hwa:'화선지 — 잘 번져요',jang:'장지 — 덜 번지고 매끈해요',dak:'닥종이 — 거친 섬유, 많이 번져요',old:'고서지 — 오래된 책 종이',gold:'금박 한지 — 금 조각이 박혀 있어요',line:'괘선지 — 세로줄 종이',pink:'홍매 한지',jade:'옥색 한지',black:'먹지 — 금색 먹으로 써져요'}[pk])}
 });
@@ -1067,6 +1110,7 @@ document.fonts.load("40px 'Song Myung'",'書').then(sealPreview,sealPreview);
 $('undo').onclick=undo;
 $('mOpen').onclick=()=>sheetOpen(true);
 document.querySelectorAll('.stabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+{const box=$('inks');for(const k in INKS){const b=el('button','ink');b.dataset.k=k;b.setAttribute('role','radio');b.title=INKS[k].n;const i=document.createElement('i');i.style.background=inkSw(k);b.append(i,el('span',null,INKS[k].n));b.onclick=()=>setInk(k);box.append(b)}setInk(inkK,true)}
 function setSnd(on){snd=on;$('sndBtn').setAttribute('aria-pressed',on);$('sndBtn').textContent=on?'소리 켜짐':'소리 꺼짐';if(!on)sndStop()}
 $('sndBtn').onclick=()=>setSnd(!snd);
 // 넓게 쓰기: 막대·버튼을 숨기고 종이만 (안드로이드는 전체 화면까지)
@@ -1110,12 +1154,18 @@ function word(hz,rd,mean){
   const b=el('button','fword');b.append(el('span','hz',hz),el('small',null,rd+(mean?' — '+mean:'')));
   b.onclick=()=>addPick(hz);return b;
 }
+const TALI=[['大吉','대길','크게 길함'],['招福','초복','복을 불러들임'],['安宅','안택','집안이 평안함'],['萬事亨通','만사형통','모든 일이 술술 풀림'],
+  ['心想事成','심상사성','마음먹은 대로 이루어짐'],['學業成就','학업성취','공부한 만큼 이룸'],['合格','합격','시험에 붙음'],['身體健康','신체건강','몸이 튼튼함'],
+  ['無病長壽','무병장수','병 없이 오래 삶'],['財數大通','재수대통','재물운이 크게 트임']];
 const POP='永福壽康寧愛夢忍和心道龍虎樂美花風月山水光平安信誠善德仁義智勇眞';
 function renderRes(){
   const box=$('fRes'),q=$('fq').value.trim();box.textContent='';
   if(!IDX){box.append(el('p','fempty','불러오는 중…'));return}
   if(!q){
-    box.append(el('h3',null,'좋은 글귀'));const ws=el('div','fwords');IDX.p.forEach(p=>ws.append(word(p[0],p[1],p[2])));box.append(ws);
+    const tl=el('div','fwords');TALI.forEach(p=>tl.append(word(p[0],p[1],p[2])));
+    const gw=el('div','fwords');IDX.p.forEach(p=>gw.append(word(p[0],p[1],p[2])));
+    const tH=el('h3',null,'부적 글귀 — 괴황지에 주묵으로 써보세요'),gH=el('h3',null,'좋은 글귀');
+    if(PP().tali)box.append(tH,tl,gH,gw);else box.append(gH,gw,tH,tl);
     box.append(el('h3',null,'많이 쓰는 한 글자'));const g=el('div','fgrid');[...POP].forEach(c=>{const e=IDX.cm.get(c);if(e)g.append(tile(e))});box.append(g);
     return;
   }
@@ -1179,7 +1229,7 @@ $('save').onclick=()=>{sheetOpen(false);openFrame()};
 $('ovClose').onclick=()=>$('ov').classList.remove('on');
 
 // ── 액자 ──
-const FRAMES=[['wood','원목'],['black','흑단'],['gold','금테'],['white','백목'],['scroll','족자'],['none','액자 없음']];
+const FRAMES=[['wood','원목'],['black','흑단'],['gold','금테'],['white','백목'],['scroll','족자'],['tali','부적'],['none','액자 없음']];
 let frameK='wood',artCv=null;
 const today=()=>{const d=new Date();return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')};
 // 종이+먹(격자 제외)을 한 장으로, crop이면 글씨·낙관 둘레만 여유 있게 잘라냄
@@ -1212,6 +1262,13 @@ function frameBorder(x,W2,H2,f,cols,grain){
 function renderFramed(art,k){
   const aw=art.width,ah=art.height,m=Math.max(aw,ah),c=document.createElement('canvas'),x=c.getContext('2d');
   if(k==='none'){c.width=aw;c.height=ah;x.drawImage(art,0,0);return c}
+  if(k==='tali'){   // 부적: 액자 없이 압정으로 벽에 꽂음
+    const pr=Math.max(8,Math.round(m*.022));c.width=aw;c.height=ah+pr*2;x.drawImage(art,0,pr*2);
+    const sh=x.createRadialGradient(aw/2+pr*.4,pr*2.6,0,aw/2+pr*.4,pr*2.6,pr*1.6);sh.addColorStop(0,'rgba(0,0,0,.35)');sh.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=sh;x.beginPath();x.arc(aw/2+pr*.4,pr*2.6,pr*1.6,0,6.283);x.fill();
+    const pg=x.createRadialGradient(aw/2-pr*.35,pr*1.65,pr*.1,aw/2,pr*2,pr);pg.addColorStop(0,'#ff8a80');pg.addColorStop(.5,'#c62828');pg.addColorStop(1,'#7f1010');
+    x.fillStyle=pg;x.beginPath();x.arc(aw/2,pr*2,pr,0,6.283);x.fill();x.fillStyle='rgba(255,255,255,.7)';x.beginPath();x.arc(aw/2-pr*.35,pr*1.65,pr*.25,0,6.283);x.fill();
+    return c;
+  }
   if(k==='scroll'){
     const side=Math.round(m*.07),top=Math.round(m*.2),bot=Math.round(m*.16),rod=Math.max(10,Math.round(m*.035)),cap=Math.round(rod*1.2);
     const W2=aw+side*2,H2=ah+top+bot;c.width=W2+cap*2;c.height=H2+rod*2+Math.round(rod*1.4);const ox=cap,oy=Math.round(rod*1.4)+rod;
@@ -1252,6 +1309,7 @@ function framePreview(){
 function openFrame(){
   const has=(()=>{const d=M.getImageData(0,0,mc.width,mc.height).data;for(let i=3;i<d.length;i+=64)if(d[i]>40)return true;return false})();
   if(!has){toast('먼저 글씨를 써주세요');return}
+  if(PP().tali){$('frCrop').checked=false;frameK='tali'}else if(frameK==='tali')frameK='wood';
   artCv=makeArt($('frCrop').checked);
   $('frTitle').value=$('frTitle').value&&$('frTitle').dataset.for===traceText?$('frTitle').value:(traceText.trim()||'무제');$('frTitle').dataset.for=traceText;
   $('frm').classList.add('on');requestAnimationFrame(framePreview);
@@ -1294,7 +1352,7 @@ async function openGallery(focusId){
     const f=el('figure','work');const b=el('button');const im=document.createElement('img');const u=URL.createObjectURL(w.thumb);galURLs.push(u);
     im.src=u;im.alt=w.title;b.append(im);b.onclick=()=>openWork(w);
     const cap=el('figcaption');cap.append(el('b',null,w.title),el('small',null,w.date));
-    f.append(b,cap);if(w.frame==='scroll')f.classList.add('tall');wall.append(f);
+    f.append(b,cap);if(w.frame==='scroll'||w.frame==='tali')f.classList.add('tall');if(w.frame==='tali'){f.classList.add('tali');f.style.setProperty('--rot',(w.id%7-3)*.7+'deg')}wall.append(f);
     if(w.id===focusId)requestAnimationFrame(()=>f.scrollIntoView({block:'center',behavior:'smooth'}));
   });
 }
@@ -1321,7 +1379,7 @@ addEventListener('keydown',e=>{
 if(touch)$('hint').innerHTML='<b>붓을 대보세요</b>천천히 쓸면 굵게, 빠르게 쓸면 가늘게 갈라져요.<br>손가락을 멈추면 먹이 번지고, 두 손가락으로 탭하면 되돌려요.';
 // 설정 기억: 브라우저에 저장해서 다시 열어도 그대로
 const SKEY='seoye-settings';
-function saveSet(){try{localStorage.setItem(SKEY,JSON.stringify({seal:$('sealTxt').value,sealType,sealSize,brush:bk,paper:pk,corr,tone,snd,stab:stabK}))}catch(_){}}
+function saveSet(){try{localStorage.setItem(SKEY,JSON.stringify({seal:$('sealTxt').value,sealType,sealSize,brush:bk,paper:pk,corr,tone,snd,stab:stabK,ink:inkK}))}catch(_){}}
 let saveT;const saveSoon=()=>{clearTimeout(saveT);saveT=setTimeout(saveSet,300)};
 ['input','change','click'].forEach(t=>addEventListener(t,saveSoon,true));
 (function loadSet(){
@@ -1331,7 +1389,8 @@ let saveT;const saveSoon=()=>{clearTimeout(saveT);saveT=setTimeout(saveSet,300)}
   if(SEALS.some(s=>s[0]===o.sealType))sealType=o.sealType;
   if(o.sealSize>=24&&o.sealSize<=160){sealSize=o.sealSize;$('sealSz').value=sealSize;$('sealSzv').textContent=sealSize}
   if(BRUSH[o.brush]){bk=o.brush;$('brush').value=bk;setBrush(bk)}
-  if(PAPER[o.paper]){pk=o.paper;$('paperSel').value=pk;document.body.classList.toggle('scroll',!!PP().tall)}
+  if(PAPER[o.paper]){pk=o.paper;$('paperSel').value=pk;document.body.classList.toggle('scroll',!!PP().tall&&!PP().tali);document.body.classList.toggle('tali',!!PP().tali)}
+  if(INKS[o.ink])setInk(o.ink,true);
   if(o.corr>=0&&o.corr<=100){corr=o.corr;$('cor').value=corr;$('corv').textContent=corr}
   if(o.tone==='light'||o.tone==='dark')setTone(o.tone);
   if(o.snd===false)setSnd(false);
