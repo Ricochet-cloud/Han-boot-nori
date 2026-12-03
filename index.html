@@ -93,6 +93,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .sprev{display:flex;align-items:center;gap:12px}
 #sealPrev{width:180px;height:180px;background:#f3ecdb;border-radius:8px;border:1px solid var(--line)}
 .bgrp{position:relative}
+.gridbtn{position:absolute;top:10px;right:10px;z-index:4;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(248,243,232,.92);color:#1f1b16;border:1px solid #cfc2a6;font-size:14px;box-shadow:0 2px 8px rgba(60,40,10,.15)}
+.gridbtn.ping{background:#b3262b;color:#fff;border-color:#b3262b}
+.gridbtn[hidden]{display:none}
 .bbtn{display:flex;align-items:center;gap:4px;padding:0 8px}
 .bbtn .bico{width:12px;height:36px}.car{font-size:11px;color:var(--soft)}
 .bpop{display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:9;width:min(560px,92vw);grid-template-columns:1fr 1fr;gap:8px;padding:10px;background:var(--bar);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(40,25,10,.22)}
@@ -219,6 +222,7 @@ button,select,input{touch-action:manipulation}
   </div>
 </header>
 <div id="wrap">
+  <button id="gridBtn" class="gridbtn" hidden>격자 끄기</button>
   <div id="sheet">
     <canvas id="pc"></canvas><canvas id="gc"></canvas><canvas id="mc"></canvas><canvas id="sc"></canvas>
     <div id="szprev"></div>
@@ -264,7 +268,7 @@ const BRUSH={
   mid:{mul:1,dep:.0008,wet:.42,dry:1,thin:1,lw:2.1,tail:1,bleed:1,ink:1,bris:1},
   fine:{mul:.45,dep:.0005,wet:.3,dry:.6,thin:1.25,lw:2.4,tail:1.5,bleed:.6,ink:1,bris:.8},
   big:{mul:1.9,dep:.0004,wet:.38,dry:.9,thin:.8,lw:2,tail:.8,bleed:1.6,ink:1,bris:1},
-  dry:{mul:1.1,dep:.0008,wet:.75,dry:2,thin:1,lw:1.6,tail:1.2,bleed:.3,ink:.72,bris:.8}};
+  dry:{mul:1.1,dep:.0009,wet:.7,dry:1.7,thin:1,lw:2.2,tail:1,bleed:.3,ink:.86,bris:.95,head:.55,fill:.02}};
 // 종이 종류: bg 바탕, fiber 섬유, bleed 번짐, grain 결 비침
 const PAPER={
   hwa:{bg:'#f3ecdb',fc:'140,110,60',fiber:1,bleed:1,grain:.3},
@@ -321,8 +325,8 @@ function cumLen(p){const c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+Math.hyp
 const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 // 획 종류별 붓 모양: prof = 획 진행(0~1)에 따른 굵기 배율, T = 끝 마감(0 둥글게 ~ 1 뾰족하게)
 const SHAPE={
-  heng:{T:.05,prof:f=>1-.12*Math.sin(Math.PI*f)+.14*sm(.86,1,f)},                    // 가로: 입필 → 가운데 살짝 가늘게 → 끝에서 눌러 멈춤
-  shu:{T:.18,prof:f=>1-.07*f},                                                       // 세로: 곧게 내려와 둥글게
+  heng:{T:.05,prof:f=>1.08-.2*Math.sin(Math.PI*f)+.2*sm(.84,1,f)-.08*sm(0,.12,f)},                    // 가로: 입필 → 가운데 살짝 가늘게 → 끝에서 눌러 멈춤
+  shu:{T:.18,prof:f=>1.1-.18*f-.06*Math.sin(Math.PI*f)},                                                       // 세로: 곧게 내려와 둥글게
   pie:{T:1,prof:f=>1.05-.62*Math.pow(f,1.5)},                                         // 삐침: 점점 가늘어지며 뾰족하게
   na:{T:.8,prof:f=>.7+.62*sm(.2,.82,f)-.25*sm(.9,1,f),flat:true},                     // 파임: 점점 굵어지다 끝에서 납작하게 뺌
   dot:{T:.25,prof:f=>.7+.6*f},                                                        // 점: 눌러서 물방울 모양
@@ -391,6 +395,7 @@ async function guide(){
   const vert=PP().tall||H>W*1.15,n=ch.length;
   const cell=n?Math.min(vert?W:W/n,vert?H/n:H)*.86:0;
   const ox=vert?W/2:W/2-(n-1)*cell/2,oy=vert?H/2-(n-1)*cell/2:H/2;
+  $('gridBtn').hidden=!ch.length;if(!ch.length)setGrid(false);$('gridBtn').classList.remove('ping');
   cells=ch.map((c,i)=>({ch:c,key:i+c,x:vert?ox:ox+i*cell,y:vert?oy+i*cell:oy,h:cell*.47,paths:null,strokes:null}));
   for(const k of [...doneMap.keys()])if(!cells.some(c=>c.key===k))doneMap.delete(k);
   drawGuide();
@@ -486,7 +491,7 @@ function lock(tap){
     if(!tap&&nc&&performance.now()-(lock.warn||0)>4000){lock.warn=performance.now();toast(`${doneMap.get(nc.key).indexOf(false)+1}번 획은 빨간 획 위를 화살표 방향으로 그어보세요`)}
   }
   st.t=f.t;
-  press(st.bx,st.by,st.s0*.92);
+  st.head=st.s0*.9;
   for(let i=1;i<pend.length;i++)feed(pend[i].x,pend[i].y,pend[i].t,pend[i].pr,pend[i].pt);
 }
 function feed(x,y,t,pr,pt){
@@ -500,8 +505,10 @@ function feed(x,y,t,pr,pt){
 }
 function checkDone(){
   const all=cells.filter(c=>c.strokes);
-  if(all.length&&all.every(c=>doneMap.get(c.key).every(Boolean)))toast('완성! 낙관을 찍어 마무리해보세요');
+  if(all.length&&all.every(c=>doneMap.get(c.key).every(Boolean))){toast('완성! 격자를 끄고 낙관을 찍어 마무리해보세요');$('gridBtn').classList.add('ping')}
 }
+let gridOff=false;
+function setGrid(off){gridOff=off;gc.style.display=off?'none':'';$('gridBtn').textContent=off?'격자 켜기':'격자 끄기';$('gridBtn').classList.remove('ping')}
 function layout(){
   const r=wrap.getBoundingClientRect();
   if(PP().tall){const w=Math.min(r.width*.86,(r.height-64)/2.5);sheet.style.width=w+'px';sheet.style.height=w*2.5+'px'}
@@ -557,19 +564,21 @@ function step(nx,ny,w,dry){
   const ox=-st.dy,oy=st.dx;
   st.ink=Math.max(0,st.ink-d*(b0.dep+st.v*.0007)*(st.cor?1-.5*st.cor.k:1));
   const wet=st.ink-dry;
-  if(wet>b0.wet){
-    S.strokeStyle=`rgba(20,17,14,${Math.min(.85,(wet-b0.wet)*2.2)})`;S.lineWidth=w*.78;
+  // 몸통: 먹이 넉넉하면 진하게, 조금 마르면 옅게라도 채워 붓털 사이 틈(이중선)을 막음
+  const fl=b0.fill??.12;
+  if(wet>b0.wet-fl){
+    S.strokeStyle=`rgba(20,17,14,${Math.min(.88,Math.max(.12,(wet-b0.wet+fl)*2))})`;S.lineWidth=w*.84;
     S.beginPath();S.moveTo(st.bx,st.by);S.lineTo(nx,ny);S.stroke();
   }
   const lw=Math.max(.6,w/st.br.length*b0.lw);
   for(const b of st.br){
-    b.n+=(Math.random()-.5)*.09;b.n*=.96;
+    b.n+=(Math.random()-.5)*.05;b.n*=.985;                    // 천천히 변함 → 점선 대신 길게 이어진 갈라짐
     const c=b.l*st.ink-dry*(1+Math.abs(b.u)*.6)+b.n;
-    b.on=b.on?c>b.th-.04:c>b.th+.04;
-    const back=b.u*b.u*w*.28;
-    const x=nx+ox*b.u*w*.5-st.dx*back,y=ny+oy*b.u*w*.5-st.dy*back;
+    b.on=b.on?c>b.th-.07:c>b.th+.07;
+    const back=b.u*b.u*w*.1;
+    const x=nx+ox*b.u*w*.43-st.dx*back,y=ny+oy*b.u*w*.43-st.dy*back;   // 털은 몸통 안쪽에
     if(b.on&&b.px!==null){
-      S.strokeStyle=`rgba(20,17,14,${Math.max(.25,Math.min(.95,c+.35))})`;S.lineWidth=lw*b.k;
+      S.strokeStyle=`rgba(20,17,14,${Math.max(.3,Math.min(.95,c+.35))*(1-Math.abs(b.u)*.25)})`;S.lineWidth=lw*b.k*(1-Math.abs(b.u)*.3);
       S.beginPath();S.moveTo(b.px,b.py);S.lineTo(x,y);S.stroke();
     }
     b.px=x;b.py=y;
@@ -592,18 +601,21 @@ function follow(x,y,t,pr,pt){
   for(let i=1;i<=n;i++){
     const tx=st.px+(x-st.px)*i/n,ty=st.py+(y-st.py)*i/n;
     st.w+=(tw-st.w)*(tw>st.w?.045:.08)*sp;
-    if(!st.started){const a=Math.hypot(tx-st.bx,ty-st.by);if(a>2){st.dx=(tx-st.bx)/a;st.dy=(ty-st.by)/a;st.started=true}}
+    if(!st.started){const a=Math.hypot(tx-st.bx,ty-st.by);if(a>2){st.dx=(tx-st.bx)/a;st.dy=(ty-st.by)/a;st.started=true;
+      if(st.head){press(st.bx,st.by,st.head,Math.atan2(st.dy,st.dx));st.head=0}}}
     st.ph+=sp;const wob=1+Math.sin(st.ph*.021+st.seed)*.07+Math.sin(st.ph*.057)*.04;
     step(st.bx+(tx-st.bx)*.42,st.by+(ty-st.by)*.42,st.w*wob,dryNow());
   }
   st.px=x;st.py=y;st.t=t;st.moved=performance.now();st.pool=0;
 }
-function press(x,y,r){
-  S.save();S.translate(x,y);S.rotate(-.8);
-  S.fillStyle=`rgba(20,17,14,${.92*Math.min(1,st.ink+.2)})`;
-  S.beginPath();S.ellipse(0,0,r*.55,r*.36,0,0,6.283);S.fill();
-  S.fillStyle='rgba(20,17,14,.35)';
-  for(let i=0;i<14;i++){const a=Math.random()*6.283;S.beginPath();S.arc(Math.cos(a)*r*.5,Math.sin(a)*r*.32,r*.06+.5,0,6.283);S.fill()}
+function press(x,y,r,ang){
+  // 붓을 비스듬히 대는 머리(역입): 진행 방향에서 살짝 비튼 둥근 물방울
+  const a=ang==null?-.8:ang-.55,hd=B().head||1;r*=.75+.25*hd;
+  S.save();S.translate(x,y);S.rotate(a);
+  S.fillStyle=`rgba(20,17,14,${.9*hd*Math.min(1,st.ink+.2)})`;
+  S.beginPath();S.ellipse(-r*.06,0,r*.5,r*.4,0,0,6.283);S.fill();
+  S.fillStyle='rgba(20,17,14,.3)';
+  for(let i=0;i<12;i++){const t=Math.random()*6.283;S.beginPath();S.arc(-r*.06+Math.cos(t)*r*.46,Math.sin(t)*r*.36,r*.05+.5,0,6.283);S.fill()}
   S.restore();
 }
 function pos(e){return[e.clientX-rect.left,e.clientY-rect.top]}
@@ -631,7 +643,7 @@ sheet.addEventListener('pointerdown',e=>{
   rect=sheet.getBoundingClientRect();
   const [x,y]=pos(e);
   if(!drawn){drawn=true;$('hint').style.opacity=0}
-  if(mode==='seal'){seal(x,y);return}
+  if(mode==='seal'){sealDrag=e.pointerId;sheet.setPointerCapture(e.pointerId);ghost(x,y);return}
   sheet.setPointerCapture(e.pointerId);
   const s0=size*B().mul;
   st={id:e.pointerId,s0,px:x,py:y,bx:x,by:y,t:e.timeStamp,dx:.707,dy:.707,w:s0*.88,ink:B().ink,v:0,pool:0,started:false,ph:0,seed:Math.random()*6,
@@ -639,17 +651,18 @@ sheet.addEventListener('pointerdown',e=>{
   sc.style.opacity=TONE[tone];
   const near=corr>0&&cells.find(c=>c.strokes&&Math.abs(x-c.x)<c.h*1.3&&Math.abs(y-c.y)<c.h*1.3);
   if(near){st.pend=[{x,y,t:e.timeStamp,pr:e.pressure,pt:e.pointerType}];st.lockAt=Math.max(8,near.h*.09)}
-  else press(x,y,s0*.92);
+  else st.head=s0*.9;
   const bl=B().bleed*PP().bleed;
   hold=setInterval(()=>{
     if(!st||st.pend)return;
     const still=performance.now()-st.moved;
     if(still<120)return;
-    if(!st.started&&st.w<st.s0*1.15){st.w+=st.s0*.04;press(st.bx,st.by,st.w*1.02)}
+    if(!st.started&&st.w<st.s0*1.15){st.w+=st.s0*.04;st.head=Math.max(st.head||0,st.w*1.02)}
     if(still>260&&st.ink>.15&&st.pool<30){st.pool++;st.ink-=.005;bleed(st.bx,st.by,st.w*(.5+st.pool*.04*bl),.06*bl)}
   },60);
 });
 sheet.addEventListener('pointermove',e=>{
+  if(mode==='seal'){if(sealDrag==null&&e.pointerType!=='mouse')return;rect=sheet.getBoundingClientRect();const [x,y]=pos(e);ghost(x,y);return}
   if(!st||e.pointerId!==st.id)return;
   const list=e.getCoalescedEvents?e.getCoalescedEvents():[];
   for(const p of (list.length?list:[e])){const [x,y]=pos(p);feed(x,y,p.timeStamp,p.pressure,p.pointerType)}
@@ -677,17 +690,22 @@ function end(e){
     }
     const sh=c.rev?{T:.3}:(SHAPE[c.kind.end]||SHAPE.heng);
     T=T*(1-k)+sh.T*k;
-    if(sh.flat){const fx=st.dx*.45+.55,fy=st.dy*.45+.1,m=Math.hypot(fx,fy);st.dx=fx/m;st.dy=fy/m}
+    if(sh.flat){const fx=st.dx*.45+.55,fy=st.dy*.45+.1,m=Math.hypot(fx,fy);st.flat=[fx/m,fy/m]}
+    if(c.kind.hook)st.tailMul=.45;
     doneStroke=c;
   }
   // 붓이 손가락 위치까지 마저 따라옴 (굵기 유지)
+  if(!st.started&&st.head){press(st.bx,st.by,st.head);st.head=0}   // 콕 찍기만 한 점
   for(let i=0;i<10;i++)step(st.bx+(st.px-st.bx)*.4,st.by+(st.py-st.by)*.4,st.w,dryNow());
   if(st.started){
-    const w0=st.w,len=st.s0*(.3+T*1.8)*B().tail,n=Math.max(2,Math.ceil(len/Math.max(.8,st.s0/40)));
-    const rEnd=.6-.56*T, curve=1+T*1.2, dry0=dryNow(), stepLen=len/n;
+    const w0=st.w,len=st.s0*(.3+T*1.35)*B().tail*(st.tailMul||1),n=Math.max(2,Math.ceil(len/Math.max(.8,st.s0/40)));
+    const rEnd=.6-.5*T, curve=1+T*1.2, dry0=dryNow(), stepLen=len/n, d0=[st.dx,st.dy], wMin=Math.max(1.2,w0*.1);
     for(let i=1;i<=n;i++){
       const k=i/n, w=w0*(rEnd+(1-rEnd)*Math.pow(1-k,curve));
-      step(st.bx+st.dx*stepLen,st.by+st.dy*stepLen,w,dry0+T*k*k*.75);
+      if(w<wMin)break;                                        // 실처럼 가는 바늘 꼬리 방지
+      let ddx=d0[0],ddy=d0[1];
+      if(st.flat){ddx+=(st.flat[0]-d0[0])*k;ddy+=(st.flat[1]-d0[1])*k;const m=Math.hypot(ddx,ddy);ddx/=m;ddy/=m}   // 파임은 서서히 꺾음
+      step(st.bx+ddx*stepLen,st.by+ddy*stepLen,w,dry0+T*k*k*.6);
     }
   }
   const halo=B().bleed*PP().bleed;
@@ -709,14 +727,29 @@ function end(e){
   M.restore();
   S.save();S.setTransform(1,0,0,1,0,0);S.clearRect(0,0,sc.width,sc.height);S.restore();
 }
-sheet.addEventListener('pointerup',end);
+sheet.addEventListener('pointerup',e=>{
+  if(mode==='seal'&&sealDrag===e.pointerId){sealDrag=null;clearGhost();const [x,y]=pos(e);seal(x,y);return}
+  end(e);
+});
+sheet.addEventListener('pointerleave',()=>{if(mode==='seal'&&sealDrag==null)clearGhost()});
 sheet.addEventListener('pointercancel',end);
 sheet.addEventListener('contextmenu',e=>e.preventDefault());
 
 function pushHist(){hist.push({img:M.getImageData(0,0,mc.width,mc.height),done:[...doneMap].map(([k,a])=>[k,a.slice()])});if(hist.length>(touch?6:10))hist.shift()}
 function undo(fb){const d=hist.pop();if(d){M.putImageData(d.img,0,0);for(const [k,a] of d.done)if(doneMap.has(k)&&doneMap.get(k).length===a.length)doneMap.set(k,a);drawGuide();if(fb){navigator.vibrate?.(15);toast('되돌렸어요')}}else if(fb)toast('더 되돌릴 게 없어요')}
 
-let sealType='yin',sealSize=60;
+let sealType='yin',sealSize=60,sealDrag=null,ghostCv=null,ghostKey='';
+// 찍기 전 반투명 낙관: 같은 설정이면 한 번 그려둔 걸 재사용
+function ghost(x,y){
+  const t=sealChars(),key=t.join('')+sealType+sealSize+dpr;
+  if(key!==ghostKey){
+    ghostKey=key;ghostCv=document.createElement('canvas');const n=Math.ceil(sealSize*1.3);
+    ghostCv.width=ghostCv.height=n*dpr;const g=ghostCv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);drawSeal(g,n/2,n/2,sealSize,t,sealType);
+  }
+  S.save();S.setTransform(1,0,0,1,0,0);S.clearRect(0,0,sc.width,sc.height);S.restore();
+  sc.style.opacity=1;S.save();S.globalAlpha=.5;const n=ghostCv.width/dpr;S.drawImage(ghostCv,x-n/2,y-n/2,n,n);S.restore();
+}
+function clearGhost(){S.save();S.setTransform(1,0,0,1,0,0);S.clearRect(0,0,sc.width,sc.height);S.restore()}
 const SEALS=[['yin','음각'],['yang','양각'],['round','원형'],['oval','타원'],['tall','세로']];
 const sealChars=()=>[...($('sealTxt').value.trim()||'書')].slice(0,4);
 // 낙관 그리기: 음각(바탕 빨강·글자 파임) / 양각(테두리·글자 빨강), 사각·원·타원·세로
@@ -759,7 +792,7 @@ async function seal(x,y){
   drawSeal(M,x,y,sealSize,t,sealType);
   setMode('brush');
 }
-function setMode(m){mode=m;$('sealBtn').setAttribute('aria-pressed',m==='seal');$('mSeal').setAttribute('aria-pressed',m==='seal');if(m==='seal')toast('낙관 찍을 곳을 탭하세요');document.body.classList.toggle('sealing',m==='seal')}
+function setMode(m){mode=m;$('sealBtn').setAttribute('aria-pressed',m==='seal');$('mSeal').setAttribute('aria-pressed',m==='seal');if(m==='seal')toast(touch?'누른 채로 위치를 맞추고 손을 떼면 찍혀요':'반투명 낙관을 보고 원하는 곳을 클릭하세요');else clearGhost();document.body.classList.toggle('sealing',m==='seal')}
 function setSize(v){size=v;$('sz').value=v;$('szv').textContent=v}
 function setBrush(k){
   const sel=$('brush');if(sel.value!==k){sel.value=k;sel.dispatchEvent(new Event('change'))}
@@ -794,7 +827,7 @@ $('traceTxt').addEventListener('input',e=>{traceText=e.target.value;guide();fitB
 function fitBrush(){
   if(!cells.length)return;
   const h=Math.min(...cells.map(c=>c.h)),n=Math.max(1,...cells.map(c=>c.strokes?c.strokes.length:6));
-  setSize(Math.round(Math.max(4,Math.min(60,h*2*.088*Math.min(1,Math.sqrt(6/n))/B().mul))));
+  setSize(Math.round(Math.max(5,Math.min(60,h*2*.1*Math.min(1,Math.pow(6/n,.42))/B().mul))));
 }
 $('cor').addEventListener('input',e=>{corr=+e.target.value;$('corv').textContent=corr;drawGuide()});
 $('tDark').onclick=()=>setTone('dark');
@@ -917,6 +950,24 @@ addEventListener('keydown',e=>{
   if(e.key==='Escape'){$('ov').classList.remove('on');closeFinder();bPop(false);sPop(false)}
 });
 if(touch)$('hint').innerHTML='<b>붓을 대보세요</b>천천히 쓸면 굵게, 빠르게 쓸면 가늘게 갈라져요.<br>손가락을 멈추면 먹이 번지고, 두 손가락으로 탭하면 되돌려요.';
+// 설정 기억: 브라우저에 저장해서 다시 열어도 그대로
+const SKEY='seoye-settings';
+function saveSet(){try{localStorage.setItem(SKEY,JSON.stringify({seal:$('sealTxt').value,sealType,sealSize,brush:bk,paper:pk,corr,tone}))}catch(_){}}
+let saveT;const saveSoon=()=>{clearTimeout(saveT);saveT=setTimeout(saveSet,300)};
+['input','change','click'].forEach(t=>addEventListener(t,saveSoon,true));
+(function loadSet(){
+  let o=null;try{o=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(_){}
+  if(!o)return;
+  if(typeof o.seal==='string')$('sealTxt').value=o.seal.slice(0,4);
+  if(SEALS.some(s=>s[0]===o.sealType))sealType=o.sealType;
+  if(o.sealSize>=24&&o.sealSize<=160){sealSize=o.sealSize;$('sealSz').value=sealSize;$('sealSzv').textContent=sealSize}
+  if(BRUSH[o.brush]){bk=o.brush;$('brush').value=bk;setBrush(bk)}
+  if(PAPER[o.paper]){pk=o.paper;$('paperSel').value=pk;document.body.classList.toggle('scroll',!!PP().tall)}
+  if(o.corr>=0&&o.corr<=100){corr=o.corr;$('cor').value=corr;$('corv').textContent=corr}
+  if(o.tone==='light'||o.tone==='dark')setTone(o.tone);
+  info();
+})();
+$('gridBtn').onclick=()=>setGrid(!gridOff);
 fit();
 
 // ── PWA: 서비스 워커 등록, 설치 버튼, 업데이트 알림 ──
