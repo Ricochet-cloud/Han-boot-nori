@@ -1,6 +1,6 @@
 // 먹물 서예놀이 서비스 워커 — 오프라인 실행 + 업데이트 관리
 // 파일을 바꾸고 배포할 때마다 VERSION 숫자를 올려주세요.
-const VERSION = 'seoye-v2';
+const VERSION = 'seoye-v3';
 const FONT_CACHE = 'seoye-fonts';
 const CHAR_CACHE = 'seoye-chars';   // CDN에서 받은 한자 획 데이터
 const CORE = [
