@@ -78,7 +78,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #ov p{margin:0;color:var(--soft);font-size:14px}
 #ov .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 #ov button{background:var(--ink);color:var(--bar)}
-#mbar,.shead,#back,#szprev,.mlbl,#fbar{display:none}
+#mbar,.shead,#back,.mlbl,#fbar{display:none}
+#szprev{opacity:0}
 #fbar{position:fixed;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:6;gap:8px;flex-direction:column}
 #fbar button{width:52px;height:52px;border-radius:50%;background:rgba(248,243,232,.94);color:#1f1b16;border:1px solid #cfc2a6;font:400 22px 'Song Myung',serif;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:0}
 #fbar #fSeal[aria-pressed=true]{background:#b3262b;color:#fff;border-color:#b3262b}
@@ -172,7 +173,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .fempty{color:var(--soft);padding:20px 4px}
 .credit{font-size:12px;color:var(--soft);text-decoration:none;flex-basis:100%;text-align:right}
 .credit:hover{text-decoration:underline}
-#szprev{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(${IC},.85);pointer-events:none;z-index:3;transition:opacity .4s}
+#szprev{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(20,17,14,.8);pointer-events:none;z-index:3;transition:opacity .4s}
 button,select,input{touch-action:manipulation}
 @media(max-width:700px){
   header{order:2;padding:0}
@@ -1013,6 +1014,20 @@ function fitBrush(){
   const h=Math.min(...cells.map(c=>c.h)),n=Math.max(1,...cells.map(c=>c.strokes?c.strokes.length:6));
   setSize(Math.round(Math.max(5,Math.min(60,h*2*.1*Math.min(1,Math.pow(6/n,.42))/B().mul))));
 }
+// 마우스 휠: 붓 굵기 (낙관 모드에선 낙관 크기). Ctrl+휠·트랙패드 확대는 브라우저에 맡김
+sheet.addEventListener('wheel',e=>{
+  if(e.ctrlKey||st)return;
+  e.preventDefault();
+  const dir=e.deltaY<0?1:-1,stepN=Math.abs(e.deltaY)>60?2:1;
+  rect=sheet.getBoundingClientRect();const [x,y]=pos(e);
+  if(mode==='seal'){
+    sealSize=Math.max(24,Math.min(160,sealSize+dir*4*stepN));$('sealSz').value=sealSize;$('sealSzv').textContent=sealSize;ghost(x,y);saveSoon();
+    toast(`낙관 크기 ${sealSize}`);return;
+  }
+  setSize(Math.max(4,Math.min(60,size+dir*stepN)));
+  const p=$('szprev'),d=Math.max(4,size*B().mul*1.15);p.style.left=x+'px';p.style.top=y+'px';p.style.width=p.style.height=d+'px';p.style.opacity=1;
+  clearTimeout(sizePrev.t);sizePrev.t=setTimeout(()=>{p.style.opacity=0;p.style.left=p.style.top=''},700);
+},{passive:false});
 $('stb').addEventListener('input',e=>{stabK=+e.target.value;$('stbv').textContent=stabK});
 $('cor').addEventListener('input',e=>{corr=+e.target.value;$('corv').textContent=corr;drawGuide()});
 $('tDark').onclick=()=>setTone('dark');
