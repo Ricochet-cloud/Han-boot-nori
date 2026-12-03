@@ -394,7 +394,7 @@ function sndThump(){   // 낙관 찍는 소리
   g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.18);
 }
 const canBlur=(()=>{const c=document.createElement('canvas').getContext('2d');c.filter='blur(2px)';return c.filter==='blur(2px)'})();
-let cells=[],doneMap=new Map(),corr=70,guideSeq=0;
+let cells=[],doneMap=new Map(),progMap=new Map(),corr=70,guideSeq=0;   // progMap: 획마다 어디까지 썼는지(길이)
 let W=0,H=0,dpr=1,size=20,tone='dark',mode='brush',bk='mid',pk='hwa',st=null,rect=null,hist=[],hold=null,drawn=false,sized=false,traceText='';
 const B=()=>BRUSH[bk],PP=()=>PAPER[pk];
 
@@ -473,6 +473,16 @@ function resample(pts,sp){
   if(Math.hypot(l[0]-o[0],l[1]-o[1])>sp*.3)out.push(l.slice());
   return out;
 }
+// 한 획 안에서 크게 꺾이는 곳(예: 가로→세로로 꺾이는 획)의 위치(길이) 목록
+function corners(p,cum){
+  const out=[],w=4;
+  for(let i=w;i<p.length-w;i++){
+    const a=Math.atan2(p[i][1]-p[i-w][1],p[i][0]-p[i-w][0]),b=Math.atan2(p[i+w][1]-p[i][1],p[i+w][0]-p[i][0]);
+    let d=Math.abs(a-b)%(2*Math.PI);if(d>Math.PI)d=2*Math.PI-d;
+    if(d>1.0){const sv=cum[i];if(out.length&&sv-out[out.length-1].s<12){if(d>out[out.length-1].d)out[out.length-1]={s:sv,d}}else out.push({s:sv,d})}
+  }
+  return out.map(o=>o.s);
+}
 function cumLen(p){const c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return c}
 const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 // 획 종류별 붓 모양: prof = 획 진행(0~1)에 따른 굵기 배율, T = 끝 마감(0 둥글게 ~ 1 뾰족하게)
@@ -525,10 +535,11 @@ function drawGuide(){
     if(showNext){G.fillStyle='rgba(179,38,43,.26)';G.fill(c.paths[nx])}
     G.restore();
     if(showNext){
-      shown=true;const ns=c.strokes[nx],[sx,sy]=ns.pts[0],r=Math.max(7,h*.045);
+      shown=true;const ns=c.strokes[nx],pg=(progMap.get(c.key)||[])[nx]||0,pf0=pg/ns.L,r=Math.max(7,h*.045);
       // 방향 화살표: 획의 앞쪽 구간을 따라
       const at=f=>{const t=f*ns.L;let i=ns.cum.findIndex(v=>v>=t);return ns.pts[i<0?ns.pts.length-1:i]};
-      const a0=ns.L<h*.35?.05:.12,a1=ns.L<h*.35?.95:.5,p0=at(a0),p1=at(a1),q=at(a1-.06);
+      const [sx,sy]=at(pf0);
+      const a0=pf0>0?pf0+.04:ns.L<h*.35?.05:.12,a1=Math.min(.98,pf0>0?pf0+.4:ns.L<h*.35?.95:.5),p0=at(a0),p1=at(a1),q=at(a1-.06);
       if(ns.L>r*3){
         G.strokeStyle='rgba(179,38,43,.85)';G.fillStyle='rgba(179,38,43,.85)';G.lineWidth=Math.max(2,h*.014);G.lineCap='round';
         G.beginPath();for(let f2=a0;f2<=a1;f2+=.02){const p=at(f2);f2===a0?G.moveTo(p[0],p[1]):G.lineTo(p[0],p[1])}G.stroke();
@@ -557,7 +568,7 @@ async function guide(){
     const r=Math.floor(i/best.cols),inRow=Math.min(best.cols,n-r*best.cols),col=i%best.cols;
     return{ch:c,key:i+c,x:W/2+(col-(inRow-1)/2)*best.c,y:H/2+(r-(best.rows-1)/2)*best.c,h:cell*.47,paths:null,strokes:null};
   });
-  for(const k of [...doneMap.keys()])if(!cells.some(c=>c.key===k))doneMap.delete(k);
+  for(const k of [...doneMap.keys()])if(!cells.some(c=>c.key===k)){doneMap.delete(k);progMap.delete(k)}
   drawGuide();
   if(!n)return;
   try{await document.fonts.load("80px 'Song Myung'",ch.join(''))}catch(_){}
@@ -566,10 +577,10 @@ async function guide(){
   cells.forEach((c,i)=>{
     const d=datas[i];if(!d)return;
     c.paths=d.strokes.map(p=>new Path2D(p));
-    if(!doneMap.has(c.key)||doneMap.get(c.key).length!==d.strokes.length)doneMap.set(c.key,d.strokes.map(()=>false));
+    if(!doneMap.has(c.key)||doneMap.get(c.key).length!==d.strokes.length){doneMap.set(c.key,d.strokes.map(()=>false));progMap.set(c.key,d.strokes.map(()=>0))}
     c.strokes=d.medians.map((m,j)=>{
       const pts=resample(m.map(([px,py])=>cellXY(c,px,py)),2),cum=cumLen(pts);
-      return{j,pts,cum,L:cum[cum.length-1],kind:classify(pts,cum,2*c.h)};
+      return{j,pts,cum,L:cum[cum.length-1],kind:classify(pts,cum,2*c.h),corners:corners(pts,cum)};
     });
   });
   drawGuide();fitBrush();
@@ -606,21 +617,24 @@ function pickStroke(pend,tap){
       if(done[s.j])continue;
       const skip=s.j-next,pen=skip>0?.12+skip*.03:0;   // 순서 건너뛰면 감점 크게
       let sc=1e9,rev=false;
+      const pg=(progMap.get(c.key)||[])[s.j]||0;
+      let ri=0,P=s.pts,C=s.cum;
+      if(pg>0){ri=Math.max(0,s.cum.findIndex(v=>v>=pg));P=s.pts.slice(ri);const c0=s.cum[ri];C=s.cum.slice(ri).map(v=>v-c0)}   // 이어 쓰기: 멈춘 곳이 시작점
       if(tap){
         if(s.kind.type!=='dot')continue;
         const ds=Math.hypot(f.x-s.pts[0][0],f.y-s.pts[0][1])/cs;if(ds>.25)continue;sc=ds;
       }else{
-        const fit=pend.reduce((a,p)=>a+distPoly(p.x,p.y,s.pts),0)/pend.length/cs;   // 그은 궤적이 획 위에 얼마나 겹치나
+        const fit=pend.reduce((a,p)=>a+distPoly(p.x,p.y,P),0)/pend.length/cs;   // 그은 궤적이 획 위에 얼마나 겹치나
         const fitLim=skip>0?.07:.12,dsLim=skip>0?.17:.25;        // 다음 획이 아니면 훨씬 가깝게 겹쳐야 인정
         if(fit>fitLim)continue;
-        const ds=Math.hypot(f.x-s.pts[0][0],f.y-s.pts[0][1])/cs,de=Math.hypot(f.x-s.pts[s.pts.length-1][0],f.y-s.pts[s.pts.length-1][1])/cs;
-        const cf=bestCos(s.pts,s.cum,ud);
+        const ds=Math.hypot(f.x-P[0][0],f.y-P[0][1])/cs,de=pg>0?9:Math.hypot(f.x-s.pts[s.pts.length-1][0],f.y-s.pts[s.pts.length-1][1])/cs;
+        const cf=bestCos(P,C,ud);
         if(ds<dsLim&&cf>.2)sc=fit*3+ds*.8+(1-cf)*.3;
         if(de<dsLim*.88){revOf(s);const cr=bestCos(s.rpts,s.rcum,ud);if(cr>.5){const r=fit*3+de*.8+(1-cr)*.3+.06;if(r<sc){sc=r;rev=true}}}   // 거꾸로 그은 경우
         if(sc>=1e9)continue;
       }
       sc+=pen;
-      if(sc<bs){bs=sc;best={c,s,rev}}
+      if(sc<bs){bs=sc;best={c,s,rev,ri}}
     }
   }
   return best;
@@ -642,8 +656,9 @@ function lock(tap){
   const hit=corr>0?pickStroke(pend,tap):null,f=pend[0];
   if(hit){
     const s=hit.s,k=corr/100,pf=SHAPE[s.kind.type].prof,pts=hit.rev?s.rpts:s.pts;
-    st.cor={pts,cum:hit.rev?s.rcum:s.cum,L:s.L,s:0,i:0,k,kind:s.kind,j:s.j,cell:hit.c,rev:hit.rev,prof:hit.rev?f=>pf(1-f):pf};
-    const x=f.x+(pts[0][0]-f.x)*k,y=f.y+(pts[0][1]-f.y)*k;
+    const ri=hit.rev?0:hit.ri||0;
+    st.cor={pts,cum:hit.rev?s.rcum:s.cum,L:s.L,s:hit.rev?0:s.cum[ri],i:ri,k,kind:s.kind,j:s.j,cell:hit.c,rev:hit.rev,corners:hit.rev?[]:s.corners,prof:hit.rev?f=>pf(1-f):pf};
+    const x=f.x+(pts[ri][0]-f.x)*k,y=f.y+(pts[ri][1]-f.y)*k;
     st.px=st.bx=x;st.py=st.by=y;
   }else{
     st.px=st.bx=f.x;st.py=st.by=f.y;
@@ -696,7 +711,7 @@ function fit(force){
   for(const x of [P,G,M,S])x.setTransform(dpr,0,0,dpr,0,0);
   S.lineCap='round';S.lineJoin='round';
   if(!sized){sized=true;setSize(Math.round(Math.max(8,Math.min(28,Math.min(W,H)/26))))}
-  if(force)doneMap.forEach(a=>a.fill(false));
+  if(force){doneMap.forEach(a=>a.fill(false));progMap.forEach(a=>a.fill(0))}
   paper();guide();
   if(keep){
     M.save();
@@ -862,20 +877,26 @@ function end(e){
   let doneStroke=null;
   if(st.cor){
     const c=st.cor,k=c.k;
-    // 대충 짧게 그었어도 나머지는 획 모양 따라 마저 그려줌 (손 위치와의 어긋남은 점점 줄임)
-    if(c.L-c.s>2){
-      const base=c.pts[c.i],ox=st.px-base[0],oy=st.py-base[1],s0=c.s,rest=c.L-s0,v=Math.max(.35,Math.min(.9,st.v||.5));
+    // 조금 남았을 때만 마저 그려줌. 앞에 꺾이는 곳이 있으면 거기까지만 (안 쓴 옆 부분이 저절로 생기지 않게)
+    const corner=c.corners.find(v=>v>c.s+6);
+    let target=c.L;if(corner!=null&&c.L-corner>c.L*.12)target=corner;          // 꺾인 뒤 아주 짧은 갈고리는 같이
+    const gap=target-c.s,short=c.L<c.cell.h*2*.22,allow=short||gap<=Math.max(c.L*.3,14);   // 점처럼 짧은 획은 항상 끝까지
+    const reached=allow?target:c.s;
+    if(gap>2&&allow){
+      const base=c.pts[c.i],ox=st.px-base[0],oy=st.py-base[1],s0=c.s,rest=Math.max(1,target-s0),v=Math.max(.35,Math.min(.9,st.v||.5));
       let t=st.t;
-      for(let i=c.i+1;i<c.pts.length;i++){
+      for(let i=c.i+1;i<c.pts.length&&c.cum[i]<=target+.5;i++){
         if(c.cum[i]<=c.s)continue;
         const f=(c.cum[i]-s0)/rest,dl=c.cum[i]-c.s;c.s=c.cum[i];c.i=i;t+=dl/v;
         follow(c.pts[i][0]+ox*(1-f),c.pts[i][1]+oy*(1-f),t,.5,'mouse');
       }
     }
-    const sh=c.rev?{T:.3}:(SHAPE[c.kind.end]||SHAPE.heng);
+    const fin=reached>=c.L-Math.max(3,c.L*.06);
+    c.reached=reached;c.fin=fin;
+    const sh=c.rev?{T:.3}:fin?(SHAPE[c.kind.end]||SHAPE.heng):{T:.12};   // 덜 쓴 획은 붓을 멈춘 듯 둥글게
     T=T*(1-k)+sh.T*k;
     if(sh.flat){const fx=st.dx*.45+.55,fy=st.dy*.45+.1,m=Math.hypot(fx,fy);st.flat=[fx/m,fy/m]}
-    if(c.kind.hook)st.tailMul=.45;
+    if(c.kind.hook&&fin)st.tailMul=.45;if(!fin)st.flat=null;
     doneStroke=c;
   }
   // 붓이 손가락 위치까지 마저 따라옴 (굵기 유지)
@@ -895,7 +916,10 @@ function end(e){
   const halo=B().bleed*PP().bleed;
   st=null;sndStop();
   pushHist();
-  if(doneStroke){const d=doneMap.get(doneStroke.cell.key);if(d){d[doneStroke.j]=true;drawGuide();checkDone()}}
+  if(doneStroke){
+    const c=doneStroke,d=doneMap.get(c.cell.key),pr=progMap.get(c.cell.key);
+    if(d){if(c.fin||c.rev)d[c.j]=true;else if(pr)pr[c.j]=Math.max(pr[c.j],c.reached);drawGuide();checkDone()}
+  }
   S.save();S.setTransform(1,0,0,1,0,0);S.globalCompositeOperation='destination-out';S.globalAlpha=PP().grain;
   S.fillStyle=S.createPattern(grain,'repeat');S.fillRect(0,0,sc.width,sc.height);S.restore();
   const a=TONE[tone];
@@ -919,8 +943,8 @@ sheet.addEventListener('pointerleave',()=>{if(mode==='seal'&&sealDrag==null)clea
 sheet.addEventListener('pointercancel',end);
 sheet.addEventListener('contextmenu',e=>e.preventDefault());
 
-function pushHist(){hist.push({img:M.getImageData(0,0,mc.width,mc.height),done:[...doneMap].map(([k,a])=>[k,a.slice()])});if(hist.length>(touch?6:10))hist.shift()}
-function undo(fb){const d=hist.pop();if(d){M.putImageData(d.img,0,0);for(const [k,a] of d.done)if(doneMap.has(k)&&doneMap.get(k).length===a.length)doneMap.set(k,a);drawGuide();if(fb){navigator.vibrate?.(15);toast('되돌렸어요')}}else if(fb)toast('더 되돌릴 게 없어요')}
+function pushHist(){hist.push({img:M.getImageData(0,0,mc.width,mc.height),done:[...doneMap].map(([k,a])=>[k,a.slice()]),prog:[...progMap].map(([k,a])=>[k,a.slice()])});if(hist.length>(touch?6:10))hist.shift()}
+function undo(fb){const d=hist.pop();if(d){M.putImageData(d.img,0,0);for(const [k,a] of d.done)if(doneMap.has(k)&&doneMap.get(k).length===a.length)doneMap.set(k,a);for(const [k,a] of d.prog||[])if(progMap.has(k)&&progMap.get(k).length===a.length)progMap.set(k,a);drawGuide();if(fb){navigator.vibrate?.(15);toast('되돌렸어요')}}else if(fb)toast('더 되돌릴 게 없어요')}
 
 let sealType='yin',sealSize=60,sealDrag=null,ghostCv=null,ghostKey='';
 // 찍기 전 반투명 낙관: 같은 설정이면 한 번 그려둔 걸 재사용
@@ -1133,7 +1157,7 @@ $('mSeal').onclick=()=>setMode(mode==='seal'?'brush':'seal');
 $('mUndo').onclick=()=>undo(true);
 $('mSave').onclick=()=>$('save').click();
 info();
-$('clear').onclick=()=>{pushHist();M.save();M.setTransform(1,0,0,1,0,0);M.clearRect(0,0,mc.width,mc.height);M.restore();doneMap.forEach(a=>a.fill(false));drawGuide();sheetOpen(false);toast('새 종이를 깔았어요 · 되돌리기로 복구할 수 있어요')};
+$('clear').onclick=()=>{pushHist();M.save();M.setTransform(1,0,0,1,0,0);M.clearRect(0,0,mc.width,mc.height);M.restore();doneMap.forEach(a=>a.fill(false));progMap.forEach(a=>a.fill(0));drawGuide();sheetOpen(false);toast('새 종이를 깔았어요 · 되돌리기로 복구할 수 있어요')};
 // 이미지 내보내기: 폰은 공유 시트(사진 저장), PC는 다운로드, 안 되면 이미지 창
 function exportCanvas(c,name){
   const fallback=()=>{$('ovImg').src=c.toDataURL('image/png');$('ov').classList.add('on');$('ovClose').focus()};
