@@ -1,7 +1,8 @@
 // 먹물 서예놀이 서비스 워커 — 오프라인 실행 + 업데이트 관리
 // 파일을 바꾸고 배포할 때마다 VERSION 숫자를 올려주세요.
-const VERSION = 'seoye-v1';
+const VERSION = 'seoye-v2';
 const FONT_CACHE = 'seoye-fonts';
+const CHAR_CACHE = 'seoye-chars';   // CDN에서 받은 한자 획 데이터
 const CORE = [
   './',
   './index.html',
@@ -20,7 +21,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== VERSION && k !== FONT_CACHE) await caches.delete(k);
+    for (const k of await caches.keys()) if (k !== VERSION && k !== FONT_CACHE && k !== CHAR_CACHE) await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -54,6 +55,19 @@ self.addEventListener('fetch', e => {
       const hit = await c.match(req);
       const net = fetch(req).then(res => { if (res.ok || res.type === 'opaque') c.put(req, res.clone()); return res; }).catch(() => hit);
       return hit || net;
+    })());
+    return;
+  }
+
+  // 한자 획 데이터(CDN): 한 번 받으면 계속 저장본 사용 (내용이 바뀌지 않음)
+  if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.startsWith('/npm/hanzi-writer-data')) {
+    e.respondWith((async () => {
+      const c = await caches.open(CHAR_CACHE);
+      const hit = await c.match(req);
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res.ok) c.put(req, res.clone());
+      return res;
     })());
     return;
   }
