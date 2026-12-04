@@ -1065,6 +1065,12 @@ function end(e){
   const still=performance.now()-st.moved;
   const ve=st.v*Math.max(0,Math.min(1,1-(still-40)/140));
   let T=Math.max(0,Math.min(1,(ve-.1)/1.0));           // 0 = 천천히 멈춤(회봉), 1 = 빠르게 뺌(삐침)
+  // 획 방향도 봄: 위로 올려치는 획(제)·왼쪽 아래로 빼는 획(삐침)은 속도와 상관없이 뾰족하게 빠지는 게 서예의 기본
+  if(st.started){
+    const up=-st.dy,left=-st.dx;
+    if(up>.25)T=Math.max(T,.62+.38*Math.min(1,(up-.25)/.5));
+    else if(left>.3&&st.dy>.2)T=Math.max(T,.55+.3*Math.min(1,(left-.3)/.5));
+  }
   if(st.pend)lock(true);
   let doneStroke=null;
   if(st.cor){
