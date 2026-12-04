@@ -152,6 +152,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .gridbtn{position:absolute;top:10px;right:10px;z-index:4;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(248,243,232,.92);color:#1f1b16;border:1px solid #cfc2a6;font-size:14px;box-shadow:0 2px 8px rgba(60,40,10,.15)}
 .gridbtn.ping{background:#b3262b;color:#fff;border-color:#b3262b}
 .gridbtn[hidden]{display:none}
+.zoombtn{right:auto;left:10px}
+#sheet{transform-origin:0 0}
+.zoomed #wrap{overflow:hidden}
 .bbtn{display:flex;align-items:center;gap:4px;padding:0 8px}
 .bbtn .bico{width:12px;height:36px}.car{font-size:11px;color:var(--soft)}
 .bpop{display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:9;width:min(560px,92vw);grid-template-columns:1fr 1fr;gap:8px;padding:10px;background:var(--bar);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(40,25,10,.22)}
@@ -234,6 +237,7 @@ button,select,input{touch-action:manipulation}
   #sheet{border-radius:0;box-shadow:none}
   .scroll #wrap{margin:30px 8px 26px}.scroll #sheet{box-shadow:0 0 0 10px #e9dcc0,0 0 0 12px #7d5d3d,0 14px 30px -10px rgba(40,25,10,.6)}
   .gridbtn{top:8px;right:8px}
+  .zoombtn{right:auto;left:8px}
   .tools .off{display:none!important}
   .stabs{display:flex;gap:4px;overflow-x:auto;flex:1}
   .stabs button{min-height:40px;padding:0 14px;border-radius:999px;font:15px 'Gowun Dodum',sans-serif;border:1px solid var(--line)}
@@ -302,6 +306,7 @@ button,select,input{touch-action:manipulation}
 </header>
 <div id="wrap">
   <button id="gridBtn" class="gridbtn" hidden>격자 끄기</button>
+  <button id="zoomBtn" class="gridbtn zoombtn" hidden title="원래 크기로">100%</button>
   <div id="sheet">
     <canvas id="pc"></canvas><canvas id="gc"></canvas><canvas id="mc"></canvas><canvas id="kc"></canvas><canvas id="sc"></canvas>
     <div id="szprev"></div>
@@ -747,7 +752,7 @@ function layout(){
 }
 function fit(force){
   layout();
-  const r=sheet.getBoundingClientRect(),nd=Math.min(2,devicePixelRatio||1),nw=Math.round(r.width),nh=Math.round(r.height);
+  const r={width:sheet.offsetWidth,height:sheet.offsetHeight},nd=Math.min(2,devicePixelRatio||1),nw=Math.round(r.width),nh=Math.round(r.height);
   if(!nw||!nh||(!force&&nw===W&&nh===H&&nd===dpr))return;
   let keep=null;const oc=cells[0]&&{x:cells[0].x,y:cells[0].y,h:cells[0].h},od=guide.dims;
   let keepK=null;
@@ -769,7 +774,7 @@ function fit(force){
       X.drawImage(src,0,0);X.restore();
     }
   }
-  hist=[];
+  hist=[];applyView();
 }
 const ro=new ResizeObserver(()=>fit());ro.observe(wrap);
 
@@ -861,26 +866,59 @@ function press(x,y,r,ang){
   for(let i=0;i<12;i++){const t=Math.random()*6.283;S.beginPath();S.arc(-r*.06+Math.cos(t)*r*.46,Math.sin(t)*r*.36,r*.05+.5,0,6.283);S.fill()}
   S.restore();
 }
-function pos(e){return[e.clientX-rect.left,e.clientY-rect.top]}
+function pos(e){return[(e.clientX-rect.left)/view.z,(e.clientY-rect.top)/view.z]}
+// ── 종이 확대·축소 (보이는 크기만 바뀌고 종이 좌표는 그대로) ──
+const view={z:1,tx:0,ty:0};
+function applyView(){
+  const sw=sheet.offsetWidth,sh=sheet.offsetHeight,ww=wrap.clientWidth,wh=wrap.clientHeight,bl=sheet.offsetLeft,bt=sheet.offsetTop,keep=90;
+  if(view.z<=1.001&&view.z>=.999){view.z=1;view.tx=view.ty=0}
+  view.tx=Math.min(ww-keep-bl,Math.max(keep-bl-sw*view.z,view.tx));view.ty=Math.min(wh-keep-bt,Math.max(keep-bt-sh*view.z,view.ty));   // 종이가 화면 밖으로 다 나가지 않게
+  sheet.style.transform=view.z===1&&!view.tx&&!view.ty?'':`translate(${view.tx}px,${view.ty}px) scale(${view.z})`;
+  document.body.classList.toggle('zoomed',!!sheet.style.transform);
+  const b=$('zoomBtn');b.hidden=view.z===1;b.textContent=Math.round(view.z*100)+'%';
+}
+// 화면 좌표(cx,cy)를 기준점으로 배율 z로
+function zoomAt(z,cx,cy){
+  const r=sheet.getBoundingClientRect(),ox=r.left-view.tx,oy=r.top-view.ty,px=(cx-r.left)/view.z,py=(cy-r.top)/view.z;
+  view.z=Math.max(.5,Math.min(4,z));view.tx=cx-ox-px*view.z;view.ty=cy-oy-py*view.z;applyView();
+}
+function resetView(){view.z=1;view.tx=view.ty=0;applyView()}
 
 const touches=new Map();let two=null;
 function cancelStroke(){sndStop();if(!st)return;clearInterval(hold);st=null;S.save();S.setTransform(1,0,0,1,0,0);S.clearRect(0,0,sc.width,sc.height);S.restore()}
 sheet.addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch'){
     touches.set(e.pointerId,[e.clientX,e.clientY]);
-    if(touches.size===2){cancelStroke();two={t:performance.now(),moved:false,start:new Map(touches)};return}
+    if(touches.size===2){cancelStroke();try{sheet.setPointerCapture(e.pointerId)}catch(_){}two={t:performance.now(),moved:false,start:new Map(touches),z0:view.z};return}
     if(touches.size>2)return;
   }
 },true);
 sheet.addEventListener('pointermove',e=>{
   if(!two||!touches.has(e.pointerId))return;
+  touches.set(e.pointerId,[e.clientX,e.clientY]);
   const s0=two.start.get(e.pointerId);if(s0&&Math.hypot(e.clientX-s0[0],e.clientY-s0[1])>14)two.moved=true;
+  if(two.moved&&touches.size===2){
+    const [a,b]=[...touches.values()],[a0,b0]=[...two.start.values()];
+    const d=Math.hypot(a[0]-b[0],a[1]-b[1]),d0=Math.hypot(a0[0]-b0[0],a0[1]-b0[1])||1,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+    if(!two.base){const r=sheet.getBoundingClientRect();two.base={ox:r.left-view.tx,oy:r.top-view.ty,px:((a0[0]+b0[0])/2-r.left)/view.z,py:((a0[1]+b0[1])/2-r.top)/view.z}}
+    const B=two.base;view.z=Math.max(.5,Math.min(4,two.z0*d/d0));view.tx=mx-B.ox-B.px*view.z;view.ty=my-B.oy-B.py*view.z;applyView();
+  }
 },true);
 const touchUp=e=>{
   if(!touches.delete(e.pointerId))return;
   if(two&&!touches.size){if(!two.moved&&performance.now()-two.t<450)undo(true);two=null}
 };
 sheet.addEventListener('pointerup',touchUp,true);sheet.addEventListener('pointercancel',touchUp,true);
+let spaceHeld=false,panning=null;
+addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='INPUT'&&e.target.tagName!=='BUTTON'){if(!spaceHeld){spaceHeld=true;sheet.style.cursor='grab'}e.preventDefault()}});
+addEventListener('keyup',e=>{if(e.code==='Space'){spaceHeld=false;sheet.style.cursor=''}});
+sheet.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&(e.button===1||(spaceHeld&&e.button===0))){
+    e.preventDefault();e.stopImmediatePropagation();panning={x:e.clientX,y:e.clientY,tx:view.tx,ty:view.ty};sheet.setPointerCapture(e.pointerId);sheet.style.cursor='grabbing';
+  }
+},true);
+sheet.addEventListener('pointermove',e=>{if(!panning)return;e.stopImmediatePropagation();view.tx=panning.tx+e.clientX-panning.x;view.ty=panning.ty+e.clientY-panning.y;applyView()},true);
+sheet.addEventListener('pointerup',e=>{if(!panning)return;e.stopImmediatePropagation();panning=null;sheet.style.cursor=spaceHeld?'grab':''},true);
 sheet.addEventListener('pointerdown',e=>{
   if(e.button>0||st||two||touches.size>1)return;
   rect=sheet.getBoundingClientRect();
@@ -1109,7 +1147,8 @@ function fitBrush(){
 }
 // 마우스 휠: 붓 굵기 (낙관 모드에선 낙관 크기). Ctrl+휠·트랙패드 확대는 브라우저에 맡김
 sheet.addEventListener('wheel',e=>{
-  if(e.ctrlKey||st)return;
+  if(st)return;
+  if(e.ctrlKey||e.metaKey){e.preventDefault();zoomAt(view.z*Math.exp(-Math.max(-120,Math.min(120,e.deltaY))*.0015),e.clientX,e.clientY);return}
   e.preventDefault();
   const dir=e.deltaY<0?1:-1,stepN=Math.abs(e.deltaY)>60?2:1;
   rect=sheet.getBoundingClientRect();const [x,y]=pos(e);
@@ -1531,7 +1570,7 @@ addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
   if(e.key==='Escape'){$('ov').classList.remove('on');closeFilter();closeFinder();bPop(false);sPop(false);if($('lb').classList.contains('on'))$('lb').classList.remove('on');else if($('frm').classList.contains('on'))closeFrame();else $('gal').classList.remove('on')}
 });
-if(touch)$('hint').innerHTML='<b>붓을 대보세요</b>천천히 쓸면 굵게, 빠르게 쓸면 가늘게 갈라져요.<br>손가락을 멈추면 먹이 번지고, 두 손가락으로 탭하면 되돌려요.';
+if(touch)$('hint').innerHTML='<b>붓을 대보세요</b>천천히 쓸면 굵게, 빠르게 쓸면 가늘게 갈라져요.<br>두 손가락으로 벌리면 확대, 톡 치면 되돌리기예요.';
 // 설정 기억: 브라우저에 저장해서 다시 열어도 그대로
 const SKEY='seoye-settings';
 function saveSet(){try{localStorage.setItem(SKEY,JSON.stringify({seal:$('sealTxt').value,sealType,sealSize,brush:bk,paper:pk,corr,tone,snd,stab:stabK,ink:inkK}))}catch(_){}}
@@ -1553,6 +1592,12 @@ let saveT;const saveSoon=()=>{clearTimeout(saveT);saveT=setTimeout(saveSet,300)}
   info();
 })();
 $('gridBtn').onclick=()=>setGrid(!gridOff);
+$('zoomBtn').onclick=resetView;
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;
+  const r=sheet.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  if(e.key==='+'||e.key==='=')zoomAt(view.z*1.25,cx,cy);else if(e.key==='-')zoomAt(view.z/1.25,cx,cy);else if(e.key==='0')resetView();
+});
 fit();
 
 // ── PWA: 서비스 워커 등록, 설치 버튼, 업데이트 알림 ──
