@@ -105,7 +105,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #todayPop div{flex:1;display:flex;flex-direction:column}#todayPop b{font:400 18px 'Song Myung',serif}#todayPop em{font-style:normal;font-size:12.5px;color:var(--soft)}
 #todayPop .fgo{min-height:42px;background:var(--seal);color:#fff}.tdx{min-height:36px;padding:0 8px;color:var(--soft)}
 #sheet .ac{pointer-events:none}
-.demochip{top:54px}
+.fbtns{position:absolute;top:10px;right:10px;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+.fbtns .gridbtn{position:static;pointer-events:auto}
 #scoreDlg,#rp{position:fixed;inset:0;z-index:13;display:none;align-items:center;justify-content:center;background:rgba(20,16,12,.55);padding:16px}
 #scoreDlg.on,#rp.on{display:flex}
 .scbox{width:min(360px,100%);background:var(--bar);border-radius:20px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
@@ -292,6 +293,9 @@ button,select,input{touch-action:manipulation}
   #sheet{border-radius:0;box-shadow:none}
   .scroll #wrap{margin:30px 8px 26px}.scroll #sheet{box-shadow:0 0 0 10px #e9dcc0,0 0 0 12px #7d5d3d,0 14px 30px -10px rgba(40,25,10,.6)}
   .gridbtn{top:8px;right:8px}
+  .fbtns{top:8px;right:8px}
+  #toast{top:auto;bottom:calc(74px + env(safe-area-inset-bottom));white-space:normal;width:max-content;max-width:90vw;text-align:center}
+  .focus #toast{bottom:calc(20px + env(safe-area-inset-bottom))}
   .zoombtn{right:auto;left:8px}
   .tools .off{display:none!important}
   .stabs{display:flex;gap:4px;overflow-x:auto;flex:1}
@@ -365,9 +369,8 @@ button,select,input{touch-action:manipulation}
   </div>
 </header>
 <div id="wrap">
-  <button id="gridBtn" class="gridbtn" hidden>격자 끄기</button>
+  <div class="fbtns"><button id="gridBtn" class="gridbtn" hidden>격자 끄기</button><button id="demoChip" class="gridbtn" hidden>획순 보기</button></div>
   <button id="zoomBtn" class="gridbtn zoombtn" hidden title="원래 크기로">100%</button>
-  <button id="demoChip" class="gridbtn demochip" hidden>획순 보기</button>
   <div id="sheet">
     <canvas id="pc"></canvas><canvas id="gc"></canvas><canvas id="mc"></canvas><canvas id="kc"></canvas><canvas id="sc"></canvas><canvas id="ac" class="ac"></canvas>
     <div id="szprev"></div>
