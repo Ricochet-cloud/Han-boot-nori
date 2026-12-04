@@ -98,6 +98,29 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .sprev{display:flex;align-items:center;gap:12px}
 #sealPrev{width:180px;height:180px;background:#f3ecdb;border-radius:8px;border:1px solid var(--line)}
 .bgrp{position:relative}
+#intro{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(20,16,12,.55);padding:16px}
+#intro.on{display:flex}
+.ibox{width:min(440px,100%);background:var(--bar);border-radius:20px;padding:22px 20px 16px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.islides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.islides::-webkit-scrollbar{display:none}
+.islides section{flex:0 0 100%;min-width:0;scroll-snap-align:center;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.islides h2{margin:0;font:400 26px/1.2 'Song Myung',serif}
+.islides p{margin:0;color:var(--soft);font-size:15px;line-height:1.6}
+.iart{height:150px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#f3ecdb;border-radius:14px}
+.iart img{width:82%;height:auto}
+.ichar{position:relative}.ichar span{font:400 120px/1 'Song Myung',serif;color:rgba(60,48,36,.2)}.ichar svg{position:absolute;width:120px;height:120px}
+.igest{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 6px;padding:14px 10px;color:#1f1b16;height:auto;min-height:150px}
+.igest div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;line-height:1.3}
+.igest b{font:400 26px/1 'Song Myung',serif;height:32px;display:flex;align-items:center}
+.idots{display:flex;justify-content:center;gap:6px}.idots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.idots i.on{background:var(--seal);width:20px;border-radius:4px}
+.iacts{display:grid;grid-template-columns:1fr 1.6fr;gap:8px}.iacts button{min-height:48px;font-size:16px}
+header{position:relative}
+.morebtn{border:1px solid var(--line);background:var(--bar)}
+.morepop{display:none;position:absolute;right:max(2.5vw,12px);top:calc(100% - 4px);z-index:9;flex-direction:column;align-items:stretch;gap:8px;padding:12px;background:var(--bar);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(40,25,10,.22);width:min(380px,92vw)}
+.morepop.open{display:flex}
+.morepop .grp{border:0;padding:0;background:transparent}
+.morepop .size input{flex:1;width:auto}.morepop .grp.size{display:grid;grid-template-columns:5.5em 1fr 2.4em}
+.morepop .credit{text-align:left}
+.morepop .acts{flex-wrap:wrap}.morepop .acts button{border:1px solid var(--line)}
 .inks{display:flex;gap:2px}
 .ink{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:38px;padding:3px 5px;font-size:11px;color:var(--soft)}
 .ink i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
@@ -258,6 +281,7 @@ button,select,input{touch-action:manipulation}
   .frstage{height:38vh}
   .tools #galBtn{display:block}
   .galtop{display:none}
+  .morebtn,.morepop{display:none!important}
 }
 @media(prefers-reduced-motion:reduce){.tools,#szprev{transition:none}}
 @media(prefers-reduced-motion:reduce){#hint,#toast{transition:none}}
@@ -269,7 +293,7 @@ button,select,input{touch-action:manipulation}
   <div class="tools" id="tools">
     <div class="shead"><div class="stabs" role="tablist"><button data-t="brush">붓</button><button data-t="paper">종이</button><button data-t="char">글자</button><button data-t="seal">낙관</button><button data-t="etc">기타</button></div><button id="sClose" aria-label="닫기">닫기</button></div>
     <div class="grp size" data-tab="brush"><span class="lbl">크기</span><input id="sz" type="range" min="4" max="60" value="20" aria-label="붓 크기"><output id="szv">20</output></div>
-    <div class="grp size" data-tab="brush"><span class="lbl">떨림 보정</span><input id="stb" type="range" min="0" max="100" value="50" aria-label="떨림 보정 강도"><output id="stbv">50</output></div>
+    <div class="grp size more" data-tab="brush"><span class="lbl">떨림 보정</span><input id="stb" type="range" min="0" max="100" value="50" aria-label="떨림 보정 강도"><output id="stbv">50</output></div>
     <div class="grp bgrp" data-tab="brush"><span class="lbl">붓</span>
       <button id="bBtn" class="bbtn" aria-haspopup="listbox" aria-expanded="false"><span id="bIco"><svg class="bico" viewBox="0 0 24 74" aria-hidden="true"><rect x="8.5" y="2" width="7" height="36" rx="2" fill="#b98f5a"/><rect x="8.5" y="13" width="7" height="1.6" fill="#8a6338"/><rect x="8.5" y="26" width="7" height="1.6" fill="#8a6338"/><rect x="7.7" y="37" width="8.6" height="7" rx="1.5" fill="#3b2c1e"/><g fill="currentColor"><path d="M7.5 44 Q6 60 12 71 Q18 60 16.5 44Z"/></g></svg></span><span id="bName">중필</span><span class="car">▾</span></button>
       <select id="brush" hidden aria-hidden="true"><option value="mid">중필</option><option value="fine">세필</option><option value="big">대필</option><option value="dry">갈필</option></select>
@@ -287,9 +311,9 @@ button,select,input{touch-action:manipulation}
       </select>
       <input id="traceTxt" class="txt" maxlength="8" placeholder="글자" aria-label="따라쓸 글자 직접 입력">
       <button id="findBtn" class="findbtn">한자 찾기</button></div>
-    <div class="grp size" data-tab="char"><span class="lbl">보정</span><input id="cor" type="range" min="0" max="100" value="70" aria-label="획 보정 강도"><output id="corv">70</output></div>
+    <div class="grp size more" data-tab="char"><span class="lbl">획 보정</span><input id="cor" type="range" min="0" max="100" value="70" aria-label="획 보정 강도"><output id="corv">70</output></div>
     <div class="grp inkgrp" data-tab="brush"><span class="lbl">먹 색</span><div class="inks" id="inks" role="radiogroup" aria-label="먹 색"></div></div>
-    <div class="grp" id="toneGrp" data-tab="brush" role="group" aria-label="먹 농도"><span class="lbl mlbl">먹 농도</span>
+    <div class="grp more" id="toneGrp" data-tab="brush" role="group" aria-label="먹 농도"><span class="lbl">먹 농도</span>
       <button id="tDark" aria-pressed="true">진먹</button><button id="tLight" aria-pressed="false">연먹</button></div>
     <div class="grp sgrp" data-tab="seal"><span class="lbl mlbl">낙관</span>
       <button id="sealBtn" class="seal" aria-pressed="false">낙관</button><button id="sOpt" class="sopt" aria-haspopup="true" aria-expanded="false" aria-label="낙관 설정">▾</button>
@@ -299,10 +323,13 @@ button,select,input{touch-action:manipulation}
         <div class="srow"><span class="lbl">크기</span><input id="sealSz" type="range" min="24" max="160" value="60" aria-label="낙관 크기"><output id="sealSzv">60</output></div>
         <div class="sprev"><canvas id="sealPrev" width="180" height="180" aria-label="낙관 미리보기"></canvas><span id="sealName" class="lbl"></span></div>
       </div></div>
-    <div class="grp" id="sndGrp" data-tab="etc"><span class="lbl mlbl">붓 소리</span><button id="sndBtn" aria-pressed="true">소리 켜짐</button></div>
+    <div class="grp more" id="sndGrp" data-tab="etc"><span class="lbl">붓 소리</span><button id="sndBtn" aria-pressed="true">소리 켜짐</button></div>
     <div class="grp acts" data-tab="etc">
-      <button id="undo">되돌리기</button><button id="redo">다시 하기</button><button id="clear">새 종이</button><button id="fltBtn">필터</button><button id="save">액자·저장</button><button id="galBtn">전시관</button><button id="installBtn">앱 설치</button></div>
-    <a class="credit" data-tab="etc" href="data/ARPHICPL.TXT" target="_blank" rel="noopener">한자 획 데이터: Make Me a Hanzi · Arphic Public License</a>
+      <button id="undo">되돌리기</button><button id="redo">다시 하기</button><button id="fltBtn">필터</button><button id="save">액자·저장</button></div>
+    <div class="grp acts acts2 more" data-tab="etc"><button id="clear">새 종이</button><button id="galBtn">전시관</button><button id="helpBtn">사용법</button><button id="installBtn">앱 설치</button></div>
+    <button id="moreBtn" class="morebtn" aria-expanded="false">더보기 ▾</button>
+    <div id="morePop" class="morepop" aria-label="더보기"></div>
+    <a class="credit more" data-tab="etc" href="data/ARPHICPL.TXT" target="_blank" rel="noopener">한자 획 데이터: Make Me a Hanzi · Arphic Public License</a>
   </div>
 </header>
 <div id="wrap">
@@ -336,6 +363,20 @@ button,select,input{touch-action:manipulation}
   </div>
 </div>
 <div id="toast"></div>
+<div id="intro" role="dialog" aria-modal="true" aria-label="사용법">
+  <div class="ibox">
+    <div class="islides" id="iSlides">
+      <section><div class="iart"><img src="img/brush-mid.png" alt=""><img src="img/brush-dry.png" alt=""></div>
+        <h2>붓으로 써보세요</h2><p>천천히 그으면 굵게, 빠르게 휘두르면 가늘게 갈라져요.<br>한 곳에 멈춰 있으면 먹이 번지고, 떼는 속도에 따라 획 끝 모양이 달라져요.</p></section>
+      <section><div class="iart ichar"><span>永</span><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 70 Q45 40 70 28" stroke="#b3262b" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M62 24 L72 27 L66 36" stroke="#b3262b" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="70" r="7" fill="#b3262b"/></svg></div>
+        <h2>한자는 대충 써도 돼요</h2><p>"글자"에서 뜻이나 음으로 한자를 찾아 고르면, 빨간 획과 화살표가 순서를 알려줘요.<br>그 위를 대충 그어도 반듯하게 잡아줘요.</p></section>
+      <section><div class="iart igest" id="iGest"></div>
+        <h2 id="iGestT">손가락 단축키</h2><p id="iGestP"></p></section>
+    </div>
+    <div class="idots" id="iDots"><i></i><i></i><i></i></div>
+    <div class="iacts"><button id="iSkip" class="fsm">건너뛰기</button><button id="iNext" class="fgo">다음</button></div>
+  </div>
+</div>
 <div id="upd" role="status"><span>새 버전이 있어요</span><button id="updBtn">새로고침</button></div>
 <div id="frm" role="dialog" aria-modal="true" aria-label="액자에 넣기">
   <div class="frbox">
@@ -753,7 +794,8 @@ function layout(){
 }
 function fit(force){
   layout();
-  const r={width:sheet.offsetWidth,height:sheet.offsetHeight},nd=Math.min(2,devicePixelRatio||1),nw=Math.round(r.width),nh=Math.round(r.height);
+  const r={width:sheet.offsetWidth,height:sheet.offsetHeight},nd=touch?Math.min(2,devicePixelRatio||1):2,   // PC는 화면보다 2배로 그려 확대해도 또렷
+    nw=Math.round(r.width),nh=Math.round(r.height);
   if(!nw||!nh||(!force&&nw===W&&nh===H&&nd===dpr))return;
   let keep=null;const oc=cells[0]&&{x:cells[0].x,y:cells[0].y,h:cells[0].h},od=guide.dims;
   let keepK=null;
@@ -1045,24 +1087,24 @@ sheet.addEventListener('pointercancel',end);
 sheet.addEventListener('contextmenu',e=>e.preventDefault());
 
 let redoStack=[];
-function snap(){return{img:M.getImageData(0,0,mc.width,mc.height),kimg:K.getImageData(0,0,kc.width,kc.height),done:[...doneMap].map(([k,a])=>[k,a.slice()]),prog:[...progMap].map(([k,a])=>[k,a.slice()]),log:inkLog.slice()}}
+function snap(withK){return{img:M.getImageData(0,0,mc.width,mc.height),kimg:withK?K.getImageData(0,0,kc.width,kc.height):null,done:[...doneMap].map(([k,a])=>[k,a.slice()]),prog:[...progMap].map(([k,a])=>[k,a.slice()]),log:inkLog.slice()}}
 function restoreSnap(d){
   M.putImageData(d.img,0,0);if(d.kimg)K.putImageData(d.kimg,0,0);if(d.log)inkLog=d.log.slice();
   for(const [k,a] of d.done)if(doneMap.has(k)&&doneMap.get(k).length===a.length)doneMap.set(k,a.slice());
   for(const [k,a] of d.prog||[])if(progMap.has(k)&&progMap.get(k).length===a.length)progMap.set(k,a.slice());
   drawGuide();saveDraftSoon();
 }
-function pushHist(){hist.push(snap());if(hist.length>(touch?5:10))hist.shift();redoStack=[];saveDraftSoon()}
+function pushHist(withK){hist.push(snap(withK));if(hist.length>(touch?5:8))hist.shift();redoStack=[];saveDraftSoon()}
 function undo(fb){
   const d=hist.pop();
   if(!d){if(fb)toast('더 되돌릴 게 없어요');return}
-  redoStack.push(snap());if(redoStack.length>(touch?5:10))redoStack.shift();restoreSnap(d);
+  redoStack.push(snap(!!d.kimg));if(redoStack.length>(touch?5:8))redoStack.shift();restoreSnap(d);
   if(fb){navigator.vibrate?.(15);toast(touch?'되돌렸어요 · 세 손가락 탭으로 다시 하기':'되돌렸어요 · Ctrl+Shift+Z로 다시 하기')}
 }
 function redo(fb){
   const d=redoStack.pop();
   if(!d){if(fb)toast('다시 할 게 없어요');return}
-  hist.push(snap());restoreSnap(d);if(fb){navigator.vibrate?.(15);toast('다시 했어요')}
+  hist.push(snap(!!d.kimg));restoreSnap(d);if(fb){navigator.vibrate?.(15);toast('다시 했어요')}
 }
 
 let sealType='yin',sealSize=60,sealDrag=null,ghostCv=null,ghostKey='';
@@ -1115,7 +1157,7 @@ function sealPreview(){
 async function seal(x,y){
   const t=sealChars();
   try{await document.fonts.load("40px 'Song Myung'",t.join(''))}catch(_){}
-  pushHist();
+  pushHist(true);
   drawSeal(K,x,y,sealSize,t,sealType);sndThump();saveDraftSoon();
   setMode('brush');
 }
@@ -1293,7 +1335,7 @@ $('mSeal').onclick=()=>setMode(mode==='seal'?'brush':'seal');
 $('mUndo').onclick=()=>undo(true);
 $('mSave').onclick=()=>$('save').click();
 info();
-$('clear').onclick=()=>{pushHist();M.save();M.setTransform(1,0,0,1,0,0);M.clearRect(0,0,mc.width,mc.height);M.restore();K.save();K.setTransform(1,0,0,1,0,0);K.clearRect(0,0,kc.width,kc.height);K.restore();inkLog=[];doneMap.forEach(a=>a.fill(false));progMap.forEach(a=>a.fill(0));drawGuide();sheetOpen(false);toast('새 종이를 깔았어요 · 되돌리기로 복구할 수 있어요')};
+$('clear').onclick=()=>{pushHist(true);M.save();M.setTransform(1,0,0,1,0,0);M.clearRect(0,0,mc.width,mc.height);M.restore();K.save();K.setTransform(1,0,0,1,0,0);K.clearRect(0,0,kc.width,kc.height);K.restore();inkLog=[];doneMap.forEach(a=>a.fill(false));progMap.forEach(a=>a.fill(0));drawGuide();sheetOpen(false);toast('새 종이를 깔았어요 · 되돌리기로 복구할 수 있어요')};
 // 이미지 내보내기: 폰은 공유 시트(사진 저장), PC는 다운로드, 안 되면 이미지 창
 function exportCanvas(c,name){
   const fallback=()=>{$('ovImg').src=c.toDataURL('image/png');$('ov').classList.add('on');$('ovClose').focus()};
@@ -1619,7 +1661,7 @@ addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT')return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo(true):undo(true)}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo(true)}
-  if(e.key==='Escape'){$('ov').classList.remove('on');closeFilter();closeFinder();bPop(false);sPop(false);if($('lb').classList.contains('on'))$('lb').classList.remove('on');else if($('frm').classList.contains('on'))closeFrame();else $('gal').classList.remove('on')}
+  if(e.key==='Escape'){$('ov').classList.remove('on');closeFilter();$('intro').classList.remove('on');closeFinder();bPop(false);sPop(false);if($('lb').classList.contains('on'))$('lb').classList.remove('on');else if($('frm').classList.contains('on'))closeFrame();else $('gal').classList.remove('on')}
 });
 if(touch)$('hint').innerHTML='<b>붓을 대보세요</b>천천히 쓸면 굵게, 빠르게 쓸면 가늘게 갈라져요.<br>두 손가락으로 벌리면 확대, 톡 치면 되돌리기예요.';
 // ── 쓰던 작품 자동 저장: 획을 쓸 때마다 잠시 뒤 기기에 저장, 다시 열면 이어서 ──
@@ -1684,6 +1726,33 @@ let saveT;const saveSoon=()=>{clearTimeout(saveT);saveT=setTimeout(saveSet,300)}
   info();
 })();
 $('gridBtn').onclick=()=>setGrid(!gridOff);
+// ── 첫 사용 안내 (3장, 처음 한 번 + "사용법"으로 다시 보기) ──
+{
+  const G3=touch?[['☝︎','한 손가락','쓰기'],['✌︎','두 손가락 톡','되돌리기'],['⤢','두 손가락 벌리기','확대·이동'],['☰','세 손가락 톡','다시 하기'],['印','낙관','누른 채 맞추고 떼기'],['⛶','넓게','종이만 크게']]
+               :[['⇅','휠','붓 굵기'],['⌃⇅','Ctrl+휠','확대·축소'],['␣','스페이스+끌기','종이 이동'],['Z','Ctrl+Z','되돌리기'],['⇧Z','Ctrl+Shift+Z','다시 하기'],['0','0 키','원래 크기']];
+  const g=$('iGest');G3.forEach(([i,a,b])=>{const d=el('div');d.append(el('b',null,i),el('span',null,a),el('small',null,b));g.append(d)});
+  $('iGestT').textContent=touch?'손가락 단축키':'키보드·마우스 단축키';
+  $('iGestP').textContent=touch?'완성하면 필터를 입히고 액자에 넣어 전시관에 걸어보세요.':'완성하면 필터를 입히고 액자에 넣어 전시관에 걸어보세요.';
+  const sl=$('iSlides'),dots=[...$('iDots').children],cur=()=>Math.round(sl.scrollLeft/Math.max(1,sl.clientWidth));
+  const upd=()=>{const c=cur();dots.forEach((d,i)=>d.classList.toggle('on',i===c));$('iNext').textContent=c>=2?'시작하기':'다음'};
+  sl.addEventListener('scroll',()=>requestAnimationFrame(upd));
+  const close=()=>{$('intro').classList.remove('on');try{localStorage.setItem('seoye-intro','1')}catch(_){}};
+  $('iNext').onclick=()=>{const c=cur();if(c>=2)close();else sl.scrollTo({left:(c+1)*sl.clientWidth,behavior:'smooth'})};
+  $('iSkip').onclick=close;
+  window.openIntro=()=>{sheetOpen(false);$('intro').classList.add('on');sl.scrollLeft=0;upd()};
+  $('helpBtn').onclick=()=>{$('morePop').classList.remove('open');openIntro()};
+  let seen=null;try{seen=localStorage.getItem('seoye-intro')}catch(_){}
+  if(!seen)setTimeout(openIntro,400);
+}
+// 더보기: PC에서는 .more 항목을 펼침 창으로 옮기고, 폰에서는 원래 자리(설정창 탭)로 되돌림
+{
+  const mq=matchMedia('(max-width:700px)'),items=[...document.querySelectorAll('.tools .more')].map(el=>{const ph=document.createComment('more');el.before(ph);return[el,ph]});
+  const place=()=>{for(const [el,ph] of items){if(mq.matches)ph.after(el);else $('morePop').append(el)}};
+  place();mq.addEventListener?.('change',place);
+  const mPop=on=>{$('morePop').classList.toggle('open',on);$('moreBtn').setAttribute('aria-expanded',on)};
+  $('moreBtn').onclick=e=>{e.stopPropagation();mPop(!$('morePop').classList.contains('open'))};
+  document.addEventListener('click',e=>{if(!e.target.closest('#morePop')&&e.target.id!=='moreBtn')mPop(false)});
+}
 $('zoomBtn').onclick=resetView;
 addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;
