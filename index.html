@@ -1065,8 +1065,11 @@ function end(e){
   const still=performance.now()-st.moved;
   const ve=st.v*Math.max(0,Math.min(1,1-(still-40)/140));
   let T=Math.max(0,Math.min(1,(ve-.1)/1.0));           // 0 = 천천히 멈춤(회봉), 1 = 빠르게 뺌(삐침)
-  // 획 방향도 봄: 위로 올려치는 획(제)·왼쪽 아래로 빼는 획(삐침)은 속도와 상관없이 뾰족하게 빠지는 게 서예의 기본
-  if(st.started){
+  const Ts=T;   // 속도로 정한 마감 (빠를수록 마르며 갈라진 꼬리)
+  // 획 방향도 봄: 위로 올려치는 획(제)·왼쪽 아래로 빼는 획(삐침)은 천천히 그어도 뾰족하게 빠지는 게 서예의 기본
+  // 단, 점처럼 짧은 획은 제외 (짧은 획에 꼬리가 붙으면 침처럼 튀어나옴)
+  const bb=st.bb,span=bb?Math.hypot(bb[2]-bb[0],bb[3]-bb[1]):0;
+  if(st.started&&span>st.s0*2.5){
     const up=-st.dy,left=-st.dx;
     if(up>.25)T=Math.max(T,.62+.38*Math.min(1,(up-.25)/.5));
     else if(left>.3&&st.dy>.2)T=Math.max(T,.55+.3*Math.min(1,(left-.3)/.5));
@@ -1103,14 +1106,16 @@ function end(e){
   for(let i=0;i<10;i++)step(st.bx+(st.px-st.bx)*.4,st.by+(st.py-st.by)*.4,st.w,dryNow());
   if(st.started&&T<.55)inkLog.push({x:st.bx,y:st.by,w:st.s0*.85,c:IC});   // 붓을 눌러 멈춘 끝
   if(st.started){
-    const w0=st.w,len=st.s0*(.3+T*1.35)*B().tail*(st.tailMul||1),n=Math.max(2,Math.ceil(len/Math.max(.8,st.s0/40)));
-    const rEnd=.6-.5*T, curve=1+T*1.2, dry0=dryNow(), stepLen=len/n, d0=[st.dx,st.dy], wMin=Math.max(1.2,w0*.1);
+    // Ts(속도 몫)는 마르며 길게 빠지는 꼬리, 그 외(방향·획 종류 몫)는 마르지 않고 고르게 좁아지는 짧은 꼬리
+    const Tc=Math.max(0,T-Ts);
+    const w0=st.w,len=st.s0*(.3+Ts*1.35+Tc*.5)*B().tail*(st.tailMul||1),n=Math.max(2,Math.ceil(len/Math.max(.8,st.s0/40)));
+    const rEnd=.6-.5*T, curve=Math.max(.75,1+Ts*1.2-Tc*.4), dry0=dryNow(), stepLen=len/n, d0=[st.dx,st.dy], wMin=Math.max(1.2,w0*.1);
     for(let i=1;i<=n;i++){
       const k=i/n, w=w0*(rEnd+(1-rEnd)*Math.pow(1-k,curve));
       if(w<wMin)break;                                        // 실처럼 가는 바늘 꼬리 방지
       let ddx=d0[0],ddy=d0[1];
       if(st.flat){ddx+=(st.flat[0]-d0[0])*k;ddy+=(st.flat[1]-d0[1])*k;const m=Math.hypot(ddx,ddy);ddx/=m;ddy/=m}   // 파임은 서서히 꺾음
-      step(st.bx+ddx*stepLen,st.by+ddy*stepLen,w,dry0+T*k*k*.6);
+      step(st.bx+ddx*stepLen,st.by+ddy*stepLen,w,dry0+Ts*k*k*.6);
     }
   }
   const halo=B().bleed*PP().bleed,recS={path:st.path||[[st.bx,st.by]],bb:st.bb||[st.bx,st.by,st.bx,st.by],w:st.s0,t0:st.t0||0};
