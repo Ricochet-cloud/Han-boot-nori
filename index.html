@@ -98,6 +98,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .sprev{display:flex;align-items:center;gap:12px}
 #sealPrev{width:180px;height:180px;background:#f3ecdb;border-radius:8px;border:1px solid var(--line)}
 .bgrp{position:relative}
+#todayPop{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;display:none;align-items:center;gap:12px;padding:10px 12px 10px 16px;background:var(--bar);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 30px rgba(40,25,10,.25);width:min(420px,92vw)}
+#todayPop.on{display:flex}
+#todayPop small{position:absolute;top:-10px;left:14px;background:#b3262b;color:#fff;font-size:11px;padding:2px 8px;border-radius:999px}
+#todayPop .hz{font:400 44px/1 'Song Myung',serif}
+#todayPop div{flex:1;display:flex;flex-direction:column}#todayPop b{font:400 18px 'Song Myung',serif}#todayPop em{font-style:normal;font-size:12.5px;color:var(--soft)}
+#todayPop .fgo{min-height:42px;background:var(--seal);color:#fff}.tdx{min-height:36px;padding:0 8px;color:var(--soft)}
 #sheet .ac{pointer-events:none}
 .demochip{top:54px}
 #scoreDlg,#rp{position:fixed;inset:0;z-index:13;display:none;align-items:center;justify-content:center;background:rgba(20,16,12,.55);padding:16px}
@@ -159,7 +165,7 @@ header{position:relative}
 .frrow{display:grid;grid-template-columns:5em minmax(0,1fr);align-items:center;gap:8px}
 #frTitle{font:18px 'Song Myung',serif;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:transparent;color:inherit;-webkit-user-select:text;user-select:text}
 .frcrop{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}.frcrop input{width:20px;height:20px;accent-color:var(--seal)}
-.fracts{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}.fracts button{min-height:48px;font-size:16px}
+.fracts{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}.fracts.fr3{grid-template-columns:1fr 1fr 1.3fr}.fracts button{min-height:48px;font-size:16px}
 .frgo{font-size:14px;color:var(--soft);min-height:36px}
 .frlinks{display:flex;justify-content:center;gap:16px}
 #flPrev{filter:drop-shadow(0 6px 10px rgba(40,25,10,.3));max-width:100%;max-height:100%}
@@ -221,6 +227,12 @@ header{position:relative}
 .fsm{border:1px solid var(--line)}
 #fq{font:16px 'Gowun Dodum',sans-serif;min-height:46px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:transparent;color:inherit;-webkit-user-select:text;user-select:text}
 .fres{overflow-y:auto;min-height:120px;flex:1;-webkit-overflow-scrolling:touch}
+.fmode{display:flex;gap:6px}.fmode button{flex:1;min-height:40px;border:1px solid var(--line);border-radius:999px}.fmode button[aria-selected=true]{background:var(--ink);color:var(--bar);border-color:var(--ink)}
+#fname{font:16px 'Gowun Dodum',sans-serif;min-height:46px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:transparent;color:inherit;-webkit-user-select:text;user-select:text}
+.frow{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.frow .ftile{flex:0 0 78px}
+.ftile.sel{border-color:var(--seal);box-shadow:0 0 0 2px color-mix(in srgb,var(--seal) 35%,transparent)}
+.ftoday{width:100%;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:16px;align-items:center;text-align:left;padding:12px 16px;min-height:0;border-radius:14px;background:linear-gradient(135deg,#b3262b,#7f1a1d);color:#fff;white-space:normal}
+.ftoday small{grid-column:1/3;font-size:12px;opacity:.85}.ftoday .hz{grid-row:2/4;font:400 54px/1 'Song Myung',serif}.ftoday b{font:400 20px 'Song Myung',serif}.ftoday em{font-style:normal;font-size:13px;opacity:.9}
 .fres h3{font-size:13px;color:var(--soft);font-weight:400;margin:10px 0 6px}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
 .ftile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;min-height:78px;border:1px solid var(--line);border-radius:10px;background:#f6f0e2;color:#1f1b16;white-space:normal}
@@ -300,6 +312,7 @@ button,select,input{touch-action:manipulation}
   .frstage{height:38vh}
   .tools #galBtn{display:block}
   .galtop{display:none}
+  .galhead{gap:6px}.galhead b{font-size:21px;white-space:nowrap}.galhead span{font-size:12px;white-space:nowrap}.galhead button{padding:0 9px;font-size:13px!important}
   .morebtn,.morepop{display:none!important}
 }
 @media(prefers-reduced-motion:reduce){.tools,#szprev{transition:none}}
@@ -377,12 +390,15 @@ button,select,input{touch-action:manipulation}
     <div class="fhead"><b>한자 찾기</b><button id="fClose">닫기</button></div>
     <div class="fcomp"><span class="lbl">쓸 글자</span><div id="fSel" class="fsel"></div>
       <button id="fClear" class="fsm">지우기</button><button id="fGo" class="fgo" disabled>이 글자로 쓰기</button></div>
+    <div class="fmode" role="tablist"><button data-m="find" aria-selected="true">찾기</button><button data-m="name" aria-selected="false">이름 쓰기</button></div>
     <input id="fq" type="search" enterkeyhint="search" autocomplete="off" placeholder="뜻이나 음으로 찾기 — 사랑, 용, 꿈, 대기만성">
+    <input id="fname" type="text" enterkeyhint="done" autocomplete="off" maxlength="5" placeholder="한글 이름 — 예: 임채령" hidden>
     <div id="fRes" class="fres"></div>
     <p class="fnote">눌러서 최대 8자까지 담을 수 있어요 · 한자 뜻·음 데이터: libhangul</p>
   </div>
 </div>
 <div id="toast"></div>
+<div id="todayPop" role="dialog" aria-label="오늘의 글자"><small>오늘의 글자</small><span class="hz"></span><div><b></b><em></em></div><button id="tdGo" class="fgo">써보기</button><button id="tdClose" class="tdx" aria-label="닫기">✕</button></div>
 <div id="intro" role="dialog" aria-modal="true" aria-label="사용법">
   <div class="ibox">
     <div class="islides" id="iSlides">
@@ -405,7 +421,7 @@ button,select,input{touch-action:manipulation}
     <div class="frchips" id="frChips" role="radiogroup" aria-label="액자 종류"></div>
     <div class="frrow"><label for="frTitle" class="lbl">작품 이름</label><input id="frTitle" maxlength="30" autocomplete="off"></div>
     <label class="frcrop"><input type="checkbox" id="frCrop" checked> 글씨 부분만 잘라 넣기</label>
-    <div class="fracts"><button id="frSave" class="fsm">사진으로 저장</button><button id="frHang" class="fgo">전시관에 걸기</button></div>
+    <div class="fracts fr3"><button id="frSave" class="fsm">사진으로 저장</button><button id="frCard" class="fsm">공유 카드</button><button id="frHang" class="fgo">전시관에 걸기</button></div>
     <div class="frlinks"><button id="frFilter" class="frgo">필터 입히기</button><button id="frGo" class="frgo">전시관 보기 →</button></div>
   </div>
 </div>
@@ -1337,10 +1353,47 @@ const TALI=[['大吉','대길','크게 길함'],['招福','초복','복을 불�
   ['心想事成','심상사성','마음먹은 대로 이루어짐'],['學業成就','학업성취','공부한 만큼 이룸'],['合格','합격','시험에 붙음'],['身體健康','신체건강','몸이 튼튼함'],
   ['無病長壽','무병장수','병 없이 오래 삶'],['財數大通','재수대통','재물운이 크게 트임']];
 const POP='永福壽康寧愛夢忍和心道龍虎樂美花風月山水光平安信誠善德仁義智勇眞';
+// 오늘의 글자: 날짜마다 정해진 한 글자 또는 글귀 (모든 사람에게 같은 날 같은 글자)
+function todayPick(){
+  const day=Math.floor((Date.now()+9*3600e3)/864e5),chars=[...POP].filter(c=>IDX.cm.has(c)),list=[...chars.map(c=>({hz:c,rd:IDX.cm.get(c)[1].slice(-1),m:IDX.cm.get(c)[2]})),...IDX.p.filter(p=>p[2]).map(p=>({hz:p[0],rd:p[1],m:p[2]}))];
+  let h=day*2654435761>>>0;return list[h%list.length];
+}
+function todayCard(){
+  const t=todayPick(),b=el('button','ftoday');
+  b.append(el('small',null,'오늘의 글자'),el('span','hz',t.hz),el('b',null,t.rd),el('em',null,t.m));
+  b.onclick=()=>{pick=[...t.hz].slice(0,8);renderSel()};return b;
+}
+// 이름 쓰기: 음절마다 같은 음의 한자 후보 (첫 글자는 흔한 성씨 먼저)
+const SURN='金李朴崔鄭姜趙尹張林韓吳徐申權黃安宋柳全洪高文梁孫白許劉南沈盧河郭成車朱禹具閔陳羅池嚴卞蔡元千方孔玄咸廉呂秋都蘇石宣薛馬吉延魏表明奇潘王琴玉陸印孟諸牟卓鞠魚殷片龍芮景奉史夫';
+let fMode='find',nameSel=[];
+function renderName(){
+  const box=$('fRes');box.textContent='';
+  const nm=[...$('fname').value.replace(/[^가-힣]/g,'')].slice(0,5);
+  if(!nm.length){box.append(el('p','fempty','한글 이름을 넣으면 글자마다 같은 음의 한자 후보를 보여줘요. 하나씩 골라보세요.'));return}
+  nameSel=nm.map((_,i)=>nameSel[i]||null);
+  nm.forEach((sy,i)=>{
+    let cand=IDX.c.filter(e=>e[1].includes(sy));
+    if(i===0){const sn=cand.filter(e=>SURN.includes(e[0])).sort((a,b)=>SURN.indexOf(a[0])-SURN.indexOf(b[0]));cand=[...sn,...cand.filter(e=>!SURN.includes(e[0]))]}
+    cand=cand.slice(0,40);
+    box.append(el('h3',null,`${sy} — ${cand.length?'골라주세요':'후보가 없어요'}${i===0?' (성씨 먼저)':''}`));
+    const row=el('div','frow');
+    cand.forEach(e=>{const t=tile(e);t.classList.toggle('sel',nameSel[i]===e[0]);t.onclick=()=>{nameSel[i]=nameSel[i]===e[0]?null:e[0];pick=nameSel.filter(Boolean);renderSel();renderName()};row.append(t)});
+    box.append(row);
+  });
+  box.append(el('p','fnote','인명용 한자인지는 대법원 인명용 한자표에서 따로 확인해주세요.'));
+}
+function setFMode(m){
+  fMode=m;document.querySelectorAll('.fmode button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));
+  $('fq').hidden=m!=='find';$('fname').hidden=m!=='name';if(m==='name'){nameSel=[];renderName();if(!touch)$('fname').focus()}else renderRes();
+}
+document.querySelectorAll('.fmode button').forEach(b=>b.onclick=()=>setFMode(b.dataset.m));
+$('fname').addEventListener('input',()=>{nameSel=[];pick=[];renderSel();renderName()});
 function renderRes(){
+  if(fMode==='name')return IDX?renderName():undefined;
   const box=$('fRes'),q=$('fq').value.trim();box.textContent='';
   if(!IDX){box.append(el('p','fempty','불러오는 중…'));return}
   if(!q){
+    box.append(todayCard());
     const tl=el('div','fwords');TALI.forEach(p=>tl.append(word(p[0],p[1],p[2])));
     const gw=el('div','fwords');IDX.p.forEach(p=>gw.append(word(p[0],p[1],p[2])));
     const tH=el('h3',null,'부적 글귀 — 괴황지에 주묵으로 써보세요'),gH=el('h3',null,'좋은 글귀');
@@ -1783,6 +1836,21 @@ $('frHang').onclick=async()=>{
   btn.disabled=false;
 };
 $('frGo').onclick=()=>{closeFrame();openGallery()};
+// 공유 카드: 1080×1350 세로 카드에 액자 작품 + 제목·날짜·뜻
+async function makeCard(){
+  const art=renderFramed(artCv,frameK),Wc=1080,Hc=1350,c=mk(Wc,Hc),x=c.getContext('2d'),title=($('frTitle').value.trim()||'무제');
+  try{await document.fonts.load("60px 'Song Myung'",title+'먹물서예놀이');await document.fonts.load("30px 'Gowun Dodum'")}catch(_){}
+  const bg=x.createLinearGradient(0,0,0,Hc);bg.addColorStop(0,'#efe5d0');bg.addColorStop(1,'#d9c8a6');x.fillStyle=bg;x.fillRect(0,0,Wc,Hc);
+  const sp=x.createRadialGradient(Wc/2,420,40,Wc/2,520,760);sp.addColorStop(0,'rgba(255,250,235,.85)');sp.addColorStop(1,'rgba(255,250,235,0)');x.fillStyle=sp;x.fillRect(0,0,Wc,Hc);
+  const boxW=860,boxH=900,k=Math.min(boxW/art.width,boxH/art.height),aw=art.width*k,ah=art.height*k,ax=(Wc-aw)/2,ay=110+(boxH-ah)/2;
+  x.save();x.shadowColor='rgba(40,25,10,.45)';x.shadowBlur=40;x.shadowOffsetY=22;x.drawImage(art,ax,ay,aw,ah);x.restore();
+  let mean='';if(IDX){const p=[...IDX.p,...TALI].find(p=>p[0]===title);if(p)mean=p[1]+' · '+p[2];else if([...title].length===1&&IDX.cm.get(title))mean=IDX.cm.get(title)[2]}
+  x.textAlign='center';x.fillStyle='#2b241c';x.font="400 64px 'Song Myung',serif";x.fillText(title,Wc/2,1125);
+  x.fillStyle='#6b5a40';x.font="400 30px 'Gowun Dodum',sans-serif";if(mean)x.fillText(mean,Wc/2,1180);
+  x.fillStyle='#8a7656';x.font="400 26px 'Gowun Dodum',sans-serif";x.fillText(today()+'  ·  먹물 서예놀이',Wc/2,mean?1232:1190);
+  return c;
+}
+$('frCard').onclick=async()=>{const c=await makeCard();exportCanvas(c,`서예놀이-카드-${today().replaceAll('.','')}.png`)};
 
 // ── 전시관 (기기 안 IndexedDB에 보관) ──
 const DB={
@@ -1953,7 +2021,15 @@ addEventListener('keydown',e=>{
   if(e.key==='+'||e.key==='=')zoomAt(view.z*1.25,cx,cy);else if(e.key==='-')zoomAt(view.z/1.25,cx,cy);else if(e.key==='0')resetView();
 });
 fit();
-restoreDraft();
+restoreDraft().then(async()=>{
+  try{
+    const k='seoye-today',d=new Date().toDateString();if(localStorage.getItem(k)===d||hasInk(true)||!localStorage.getItem('seoye-intro'))return;
+    await loadIdx();const t=todayPick();localStorage.setItem(k,d);
+    const c=$('todayPop');c.querySelector('.hz').textContent=t.hz;c.querySelector('b').textContent=t.rd;c.querySelector('em').textContent=t.m;c.classList.add('on');
+    $('tdGo').onclick=()=>{c.classList.remove('on');const sel=$('trace'),opt=[...sel.options].find(o=>o.value===t.hz);if(opt){sel.value=t.hz;document.body.classList.remove('custom')}else{sel.value='*';$('traceTxt').value=t.hz;document.body.classList.add('custom')}traceText=t.hz;guide();fitBrush();updChar()};
+    $('tdClose').onclick=()=>c.classList.remove('on');
+  }catch(_){}
+});
 
 // ── PWA: 서비스 워커 등록, 설치 버튼, 업데이트 알림 ──
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
